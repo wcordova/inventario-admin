@@ -1,4 +1,5 @@
 import { ofetch } from 'ofetch'
+
 function parseJwt(token) {
   try {
    // Aquí separamos la segunda parte (el payload) que contiene los datos como la fecha de expiración
@@ -31,8 +32,20 @@ function isTokenExpired(token) {
   return decodedToken.exp < currentTime; // Retorna true si el token ha expirado
 }
 
+// Función para obtener el subdominio actual
+function getCurrentSubdomain() {
+  const hostname = window.location.hostname;
+  const parts = hostname.split('.');
+  // Si estamos en localhost, el subdominio será la primera parte
+  if (hostname.includes('localhost')) {
+    return parts[0];
+  }
+  // En producción, el subdominio será la primera parte
+  return parts[0];
+}
+
 export const $api = ofetch.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  baseURL: `http://${getCurrentSubdomain()}.localhost:8000/api`,
   async onRequest(response) {
     const accessToken = localStorage.getItem("token");//useCookie('accessToken').value
     if(isTokenExpired(accessToken) && response.request != "auth/login"){
