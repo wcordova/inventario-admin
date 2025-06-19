@@ -40,7 +40,7 @@ const login = async() => {
     localStorage.setItem("user",JSON.stringify(resp.user));
     success_exits.value = 1;
     await nextTick(() => {
-      router.replace(route.query.to ? String(route.query.to) : '/')
+      router.replace(route.query.to ? String(route.query.to) : '/dashboard')
     })
   } catch (error) {
     console.log(error);

@@ -27,7 +27,7 @@ const name = ref(null);
 const surname  = ref(null);
 const email  = ref(null);
 const phone  = ref(null);
-const type_document  = ref('DNI');
+const type_document  = ref('NIT');
 const n_document  = ref(null);
 const role_id  = ref(null);
 const sucursale_id  = ref(null);
@@ -260,10 +260,9 @@ onMounted(() => {
             >
                 <VSelect
                     :items="[
-                        'DNI',
-                        'PASAPORTE',
-                        'CARNET DE EXTRANJERIA',
-                        'TARJETA MILITAR'
+                        'NIT',
+                        'DPI',
+                        'PASAPORTE'
                     ]"
                     v-model="type_document"
                     label="Tipo de documento"
