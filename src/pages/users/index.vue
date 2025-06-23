@@ -217,12 +217,14 @@
                         <IconBtn
                             size="small"
                             @click="editItem(item)"
+                            v-if="isPermission('edit_user')"
                         >
                             <VIcon icon="ri-pencil-line" />
                         </IconBtn>
                         <IconBtn
                             size="small"
                             @click="deleteItem(item)"
+                            v-if="isPermission('delete_user')"
                         >
                             <VIcon icon="ri-delete-bin-line" />
                         </IconBtn>

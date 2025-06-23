@@ -23,7 +23,6 @@ export const setupGuards = router => {
           else allow visiting the page
           (WARN: Don't allow executing further by return statement because next code will check for permissions)
          */
-    console.log("to:" + to);
     if (to.meta.unauthenticatedOnly) {
       if (isLoggedIn)
         return '/'
@@ -34,14 +33,11 @@ export const setupGuards = router => {
       let permissions = USER.permissions;
       // Si la ruta no requiere permiso (meta.permission undefined), permitir acceso
       if (!to.meta.permission || permissions.includes(to.meta.permission) || to.meta.permission == 'all') {
-        console.log("Acceso permitido a:", to.path);
         return true;
       } else {
-        console.log("Acceso denegado. Permiso requerido:", to.meta.permission);
         return { name: 'not-authorized' };
       }
     }
-    console.log("isLoggedIn:" + isLoggedIn);
     if (!isLoggedIn && to.matched.length) {
       /* eslint-disable indent */
             return isLoggedIn

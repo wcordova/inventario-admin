@@ -39,7 +39,6 @@
                     console.log(response._data.error);
                 }
             })
-            console.log(resp);
             list_roles.value = resp.roles;
         } catch (error) {
             console.log(error);
@@ -47,7 +46,6 @@
     }
 
     const addNewRole = (NewRole) => {
-        console.log(NewRole);
         let backup = list_roles.value;
         list_roles.value = [];
         backup.unshift(NewRole);
