@@ -82,12 +82,12 @@ const store = async() => {
     }, 50);
     return;
   }
-  if(!FILE_AVATAR.value){
-    setTimeout(() => {
-      warning.value = "Se debe seleccionar un imagen para el usuario";
-    }, 50);
-    return;
-  }
+  // if(!FILE_AVATAR.value){
+  //   setTimeout(() => {
+  //     warning.value = "Se debe seleccionar un imagen para el usuario";
+  //   }, 50);
+  //   return;
+  // }
   if(!password.value){
     setTimeout(() => {
       warning.value = "Se debe llenar una contraseña para el usuario";
