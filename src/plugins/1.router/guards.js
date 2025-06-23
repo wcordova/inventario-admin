@@ -1,7 +1,8 @@
 export const setupGuards = router => {
   // 👉 router.beforeEach
   // Docs: https://router.vuejs.org/guide/advanced/navigation-guards.html#global-before-guards
-  router.beforeEach(to => {
+  router.beforeEach((to) => {
+    
     /*
          * If it's a public route, continue navigation. This kind of pages are allowed to visited by login & non-login users. Basically, without any restrictions.
          * Examples of public routes are, 404, under maintenance, etc.
@@ -16,29 +17,31 @@ export const setupGuards = router => {
     const token = localStorage.getItem("token")
     const userStr = localStorage.getItem("user")
     const isLoggedIn = token && userStr
-    console.log(isLoggedIn);
+
     /*
           If user is logged in and is trying to access login like page, redirect to home
           else allow visiting the page
           (WARN: Don't allow executing further by return statement because next code will check for permissions)
          */
+    console.log("to:" + to);
     if (to.meta.unauthenticatedOnly) {
       if (isLoggedIn)
         return '/'
       return
     }
-    console.log(to.meta);
     let USER = localStorage.getItem("user") ? JSON.parse(localStorage.getItem("user")) : null;
-    if(USER && USER.role.name != 'Super-Admin'){
-     //LISTA DE PERMISOS DEL USUARIO AUTENTICADO
-     let permissions = USER.permissions;
-     console.log(permissions);
-     if(permissions.includes(to.meta.permission) || to.meta.permission == 'all'){
-      return true;
-     } else {
-      return {name: 'not-authorized'}
-     }
+    if (USER && USER.role.name != 'Super-Admin') {
+      let permissions = USER.permissions;
+      // Si la ruta no requiere permiso (meta.permission undefined), permitir acceso
+      if (!to.meta.permission || permissions.includes(to.meta.permission) || to.meta.permission == 'all') {
+        console.log("Acceso permitido a:", to.path);
+        return true;
+      } else {
+        console.log("Acceso denegado. Permiso requerido:", to.meta.permission);
+        return { name: 'not-authorized' };
+      }
     }
+    console.log("isLoggedIn:" + isLoggedIn);
     if (!isLoggedIn && to.matched.length) {
       /* eslint-disable indent */
             return isLoggedIn
@@ -70,7 +73,7 @@ export const setupGuards = router => {
 
       return true
     } catch (error) {
-      console.error('Error parsing user data:', error)
+      console.error("Error en guard:", error);
       localStorage.removeItem('token')
       localStorage.removeItem('user')
       return {
@@ -81,5 +84,6 @@ export const setupGuards = router => {
         },
       }
     }
+
   })
 }

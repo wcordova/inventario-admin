@@ -1,3 +1,4 @@
+console.log("Módulo de router cargado");
 import { setupLayouts } from 'virtual:generated-layouts'
 import { createRouter, createWebHistory } from 'vue-router/auto'
 import { setupGuards } from './guards';
@@ -13,6 +14,7 @@ function recursiveLayouts(route) {
   return setupLayouts([route])[0]
 }
 
+console.log("Iniciando creación del router...");
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(to) {
@@ -29,7 +31,7 @@ const router = createRouter({
         redirect: to => {
           // TODO: Get type from backend
           const userData = localStorage.getItem("user");//useCookie('userData')
-          console.log(userData);
+          console.log("userData: " + userData);
           if (userData)
             return { name: 'dashboard' }
           
@@ -209,11 +211,14 @@ const router = createRouter({
         meta:{
           permission: 'edit_purchase',
         }
-      }
+      },
     ]].map(route => recursiveLayouts(route)),
   ],
 })
+console.log("Router creado, registrando guards...");
 setupGuards(router)
+console.log("Guards registrados, mostrando rutas...");
+console.log("Rutas registradas:", router.getRoutes());
 export { router }
 export default function (app) {
   app.use(router)
