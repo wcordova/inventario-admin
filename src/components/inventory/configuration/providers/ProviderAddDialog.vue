@@ -185,7 +185,7 @@ const dialogVisibleUpdate = val => {
               <VTextField
                 v-model="ruc"
                 type="number"
-                label="Ruc"
+                label="Nit"
                 placeholder="Example: 9999999"
               />
             </VCol>

@@ -53,7 +53,7 @@ export const $api = ofetch.create({
       localStorage.removeItem("user");
       alert("EL TOKEN A EXPIRADO , INGRESE NUEVAMENTE");
       setTimeout(() => {
-        window.location.reload();
+        window.location.href = "/login"; 
       }, 50);
     }
     let options = response.options;

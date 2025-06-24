@@ -28,12 +28,12 @@ const store = async() => {
     }, 50);
     return;
   }
-  if(!FILE_IMAGEN.value){
-    setTimeout(() => {
-      warning.value = "Se debe subir una imagen para la categoria";
-    }, 50);
-    return;
-  }
+  // if(!FILE_IMAGEN.value){
+  //   setTimeout(() => {
+  //     warning.value = "Se debe subir una imagen para la categoria";
+  //   }, 50);
+  //   return;
+  // }
 
   let formData = new FormData();
   formData.append("title",name.value);

@@ -9,7 +9,7 @@
             key: 'full_name',
         },
         {
-            title: 'RUC',
+            title: 'Nit',
             key: 'ruc',
         },
         {
