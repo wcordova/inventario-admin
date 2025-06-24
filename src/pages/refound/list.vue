@@ -131,7 +131,7 @@
                         <VRow>
                             <VCol cols="3">
                                 <VTextField
-                                    placeholder="Search N° Venta"
+                                    placeholder="Buscar N° Venta"
                                     density="compact"
                                     class="me-3"
                                     v-model="sale_id"
@@ -140,7 +140,7 @@
                             </VCol>
                             <VCol cols="3">
                                 <VTextField
-                                    placeholder="Search Product"
+                                    placeholder="Buscar Producto"
                                     density="compact"
                                     class="me-3"
                                     v-model="searchQuery"
@@ -149,7 +149,7 @@
                             </VCol>
                             <VCol cols="3">
                                 <VTextField
-                                    placeholder="Search Clients"
+                                    placeholder="Buscar Clientes"
                                     density="compact"
                                     class="me-3"
                                     v-model="search_client"
@@ -306,7 +306,7 @@
                         Fecha de registro
                     </th>
                     <th class="text-uppercase">
-                        Action
+                        Acción
                     </th>
                 </tr>
                </thead>

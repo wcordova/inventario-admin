@@ -18,7 +18,7 @@
         },
         
         {
-            title: 'Action',
+            title: 'Acción',
             key: 'action',
         },
     ]
@@ -103,7 +103,7 @@
                 <VRow class="justify-space-between">
                     <VCol cols="3">
                         <VTextField
-                            placeholder="Search Sucursal"
+                            placeholder="Buscar Sucursal"
                             density="compact"
                             class="me-3"
                             v-model="searchQuery"
@@ -112,7 +112,7 @@
                     </VCol>
                     <VCol cols="2" class="text-end">
                         <VBtn @click="isSucursalAddDialogVisible = !isSucursalAddDialogVisible">
-                            Add Sucursal
+                            Agregar Sucursal
                             <VIcon
                                 end
                                 icon="ri-add-line"

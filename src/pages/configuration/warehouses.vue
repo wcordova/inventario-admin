@@ -25,7 +25,7 @@
             key: 'created_at',
         },
         {
-            title: 'Action',
+            title: 'Acción',
             key: 'action',
         },
     ]
@@ -112,7 +112,7 @@
                 <VRow class="justify-space-between">
                     <VCol cols="3">
                         <VTextField
-                            placeholder="Search Warehouses"
+                            placeholder="Buscar almacen"
                             density="compact"
                             class="me-3"
                             v-model="searchQuery"
@@ -121,7 +121,7 @@
                     </VCol>
                     <VCol cols="2" class="text-end">
                         <VBtn @click="isWarehouseAddDialogVisible = !isWarehouseAddDialogVisible">
-                            Add Warehouse
+                            Agregar almacen
                             <VIcon
                                 end
                                 icon="ri-add-line"

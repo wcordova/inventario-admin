@@ -159,7 +159,7 @@
                         <VRow>
                             <VCol cols="3">
                                 <VTextField
-                                    placeholder="Search Product"
+                                    placeholder="Buscar Producto"
                                     density="compact"
                                     class="me-3"
                                     v-model="searchQuery"
@@ -305,7 +305,7 @@
                     </VCol>
                     <VCol cols="2" class="text-end">
                         <VBtn v-if="isPermission('register_product')" @click="router.push({name: 'product-add'})">
-                            Add Product
+                            Agregar Producto
                             <VIcon
                                 end
                                 icon="ri-add-line"
@@ -347,7 +347,7 @@
                         Fecha de registro
                     </th>
                     <th class="text-uppercase">
-                        Action
+                        Acción
                     </th>
                 </tr>
                </thead>

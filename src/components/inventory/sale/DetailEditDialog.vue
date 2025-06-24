@@ -61,7 +61,7 @@ const update = async() => {
         let MAX_DISCOUNT = Number(props.saleDetailSelected.product.max_discount)*0.01 * Number(price_unit.value);//EL DESCUENTO MAXIMO
         if(MAX_DISCOUNT < Number(discount.value)){
             setTimeout(() => {
-                warning.value = "El descuento maximo del producto es : S/." + MAX_DISCOUNT;
+                warning.value = "El descuento maximo del producto es : GTQ." + MAX_DISCOUNT;
             }, 25);
             return;
         }

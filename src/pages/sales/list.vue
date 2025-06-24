@@ -368,7 +368,7 @@
                         F. de registro
                     </th>
                     <th class="text-uppercase">
-                        Action
+                        Acción
                     </th>
                 </tr>
                </thead>
@@ -392,10 +392,10 @@
                         {{ item.user.full_name }}
                     </td>
                     <td style="text-wrap-mode: nowrap;">
-                       S/. {{ item.total }}
+                       GTQ. {{ item.total }}
                     </td>
                     <td style="text-wrap-mode: nowrap;">
-                        S/. {{ item.debt }} / S/. {{ item.paid_out }}
+                        GTQ. {{ item.debt }} / GTQ. {{ item.paid_out }}
                     </td>
                     <td>
                         {{ item.state_sale == 1 ? 'VENTA' : 'COTIZACIÓN' }}

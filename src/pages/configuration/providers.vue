@@ -29,7 +29,7 @@
             key: 'created_at',
         },
         {
-            title: 'Action',
+            title: 'Acción',
             key: 'action',
         },
     ]
@@ -117,12 +117,12 @@
 </script>
 <template>
     <div>
-        <VCard title="🏤 Providers">
+        <VCard title="🏤 Proveedores">
             <VCardText>
                 <VRow class="justify-space-between">
                     <VCol cols="3">
                         <VTextField
-                            placeholder="Search Providers"
+                            placeholder="Buscar proveedores"
                             density="compact"
                             class="me-3"
                             v-model="searchQuery"
@@ -131,7 +131,7 @@
                     </VCol>
                     <VCol cols="2" class="text-end">
                         <VBtn @click="isProviderAddDialogVisible = !isProviderAddDialogVisible">
-                            Add Providers
+                            Agregar Proveedor
                             <VIcon
                                 end
                                 icon="ri-add-line"

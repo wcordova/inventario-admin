@@ -29,14 +29,14 @@ onMounted(() => {
     <VCardText>
       <div class="mb-3">
         <h5 class="text-h5 text-wrap">
-          Congratulations <strong>{{client_most_sale ? client_most_sale.client_most_sale : 'No hay cliente'}}!</strong> <span class="text-high-emphasis">🎉</span>
+          Felicidades <strong>{{client_most_sale ? client_most_sale.client_most_sale : 'No hay cliente'}}!</strong> <span class="text-high-emphasis">🎉</span>
         </h5>
         <div class="text-subtitle-1">
-          Best seller of the month
+          El más vendido del mes
         </div>
       </div>
       <h4 class="text-h4 text-primary">
-        S/. {{ client_most_sale ? client_most_sale.total_sales : 0 }}
+        GTQ. {{ client_most_sale ? client_most_sale.total_sales : 0 }}
       </h4>
       <div class="text-body-1 mb-3 text-success" v-if="variation_percentage_client_most_sale >= 0">
         + {{variation_percentage_client_most_sale}}%<span class="text-high-emphasis">🚀</span>

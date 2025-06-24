@@ -358,7 +358,7 @@
                                             item-title="title"
                                             item-value="id"
                                             return-object
-                                            placeholder="Search for a product"
+                                            placeholder="Buscar por un producto"
                                             label="¿Que agregamos?"
                                             variant="underlined"
                                             :menu-props="{ maxHeight: '200px' }"
@@ -456,9 +456,9 @@
                             <tr v-for="(transport_detail, index) in transport_details" :key="index">
                                 <td>{{ transport_detail.product.title }}</td>
                                 <td>{{ transport_detail.unit.name }}</td>
-                                <td>S/. {{ transport_detail.price_unit }}</td>
+                                <td>GTQ. {{ transport_detail.price_unit }}</td>
                                 <td>{{ transport_detail.quantity }}</td>
-                                <td>S/. {{ transport_detail.total }}</td>
+                                <td>GTQ. {{ transport_detail.total }}</td>
                                 <td>
                                     <IconBtn
                                         size="small"

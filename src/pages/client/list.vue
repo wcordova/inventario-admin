@@ -37,7 +37,7 @@
             key: 'state',
         },
         {
-            title: 'Action',
+            title: 'Acción',
             key: 'action',
         },
     ]
@@ -146,7 +146,7 @@
                 <VRow class="justify-space-between">
                     <VCol cols="3">
                         <VTextField
-                            placeholder="Search Clients"
+                            placeholder="Buscar clientes"
                             density="compact"
                             class="me-3"
                             v-model="searchQuery"
@@ -157,7 +157,7 @@
                         <VRow>
                             <VCol cols="6" class="text-end">
                                 <VBtn  v-if="isPermission('register_client')" @click="isClientFinalAddDialogVisible = !isClientFinalAddDialogVisible">
-                                    Add Client Final
+                                    Agregar Cliente Final
                                     <VIcon
                                         end
                                         icon="ri-add-line"
@@ -166,7 +166,7 @@
                             </VCol>
                             <VCol cols="6" class="text-end">
                                 <VBtn  v-if="isPermission('register_client')" @click="isClientCompanyAddDialogVisible = !isClientCompanyAddDialogVisible">
-                                    Add Client Company
+                                    Agregar Empresa
                                     <VIcon
                                         end
                                         icon="ri-add-line"

@@ -240,8 +240,8 @@ onMounted(() => {
 
 <template>
   <VCard
-    title="Categories most sales"
-    subtitle="Number of Sales"
+    title="Categorías más vendidas"
+    subtitle="Número de ventas"
   >
     <template #append>
       <VRow style="width: 350px;">
@@ -323,28 +323,28 @@ onMounted(() => {
       <thead>
         <tr>
           <th scope="col">
-            IMAGE
+            IMAGEN
           </th>
           <th scope="col">
-            NAME
+            NOMBRE
           </th>
           <th
             scope="col"
             class="text-end"
           >
-            STATUS
+            ESTADO
           </th>
           <th
             scope="col"
             class="text-end"
           >
-            TOTAL SALES
+            TOTAL VENTAS
           </th>
           <th
             scope="col"
             class="text-end"
           >
-            N° SALES
+            N° VENTAS
           </th>
         </tr>
       </thead>
@@ -379,7 +379,7 @@ onMounted(() => {
           </td>
 
           <td class="text-end font-weight-medium">
-            S/. {{ product.total_sales }}
+            GTQ. {{ product.total_sales }}
           </td>
 
           <td class="font-weight-medium text-end">

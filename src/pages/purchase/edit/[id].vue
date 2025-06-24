@@ -465,7 +465,7 @@
                                             item-title="title"
                                             item-value="id"
                                             return-object
-                                            placeholder="Search for a product"
+                                            placeholder="Buscar por un producto"
                                             label="¿Que agregamos?"
                                             variant="underlined"
                                             :menu-props="{ maxHeight: '200px' }"
@@ -585,9 +585,9 @@
                                 </td>
                                 <td>{{ purchase_detail.product.title }}</td>
                                 <td>{{ purchase_detail.unit.name }}</td>
-                                <td>S/. {{ purchase_detail.price_unit }}</td>
+                                <td>GTQ. {{ purchase_detail.price_unit }}</td>
                                 <td>{{ purchase_detail.quantity }}</td>
-                                <td>S/. {{ purchase_detail.total }}</td>
+                                <td>GTQ. {{ purchase_detail.total }}</td>
                                 <td class="d-flex align-center"> 
                                     <IconBtn
                                         size="small"
