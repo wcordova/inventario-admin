@@ -33,7 +33,7 @@
             key: 'created_at',
         },
         {
-            title: 'Action',
+            title: 'Acción',
             key: 'action',
         },
     ]
@@ -145,7 +145,7 @@
                 <VRow class="justify-space-between">
                     <VCol cols="3">
                         <VTextField
-                            placeholder="Search User"
+                            placeholder="Buscar Usuario"
                             density="compact"
                             class="me-3"
                             v-model="searchQuery"
@@ -154,7 +154,7 @@
                     </VCol>
                     <VCol cols="2" class="text-end">
                         <VBtn @click="isUserAddDialogVisible = !isUserAddDialogVisible">
-                            Add User
+                            Agregar Usuario
                             <VIcon
                                 end
                                 icon="ri-add-line"
@@ -217,12 +217,14 @@
                         <IconBtn
                             size="small"
                             @click="editItem(item)"
+                            v-if="isPermission('edit_user')"
                         >
                             <VIcon icon="ri-pencil-line" />
                         </IconBtn>
                         <IconBtn
                             size="small"
                             @click="deleteItem(item)"
+                            v-if="isPermission('delete_user')"
                         >
                             <VIcon icon="ri-delete-bin-line" />
                         </IconBtn>

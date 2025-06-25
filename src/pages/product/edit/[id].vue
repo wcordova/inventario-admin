@@ -505,7 +505,7 @@ onMounted(() => {
                 <VTextField
                   label="Precio (Cliente Final):"
                   v-model="product.price_general"
-                  placeholder="S/. 50"
+                  placeholder="GTQ. 50"
                 />
               </VCol>
               <VCol
@@ -515,7 +515,7 @@ onMounted(() => {
                 <VTextField
                   label="Precio (Cliente Empresa):"
                   v-model="product.price_company"
-                  placeholder="S/. 100"
+                  placeholder="GTQ. 100"
                 />
               </VCol>
               <VCol>

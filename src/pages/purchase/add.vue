@@ -233,10 +233,10 @@
         <div class="d-flex flex-wrap justify-space-between gap-4 mb-6">
             <div class="d-flex flex-column justify-center">
                 <h4 class="text-h4 mb-1">
-                    🗃️ Add New Purchase
+                    🗃️ Agregar nueva compra
                 </h4>
                 <p class="text-body-1 mb-0">
-                Orders placed across your store
+                Ordenes realizadas en su tienda
                 </p>
             </div>
         </div>
@@ -366,7 +366,7 @@
                                             item-title="title"
                                             item-value="id"
                                             return-object
-                                            placeholder="Search for a product"
+                                            placeholder="Buscar por un producto"
                                             label="¿Que agregamos?"
                                             variant="underlined"
                                             :menu-props="{ maxHeight: '200px' }"
@@ -464,9 +464,9 @@
                             <tr v-for="(purchase_detail, index) in purchase_details" :key="index">
                                 <td>{{ purchase_detail.product.title }}</td>
                                 <td>{{ purchase_detail.unit.name }}</td>
-                                <td>S/. {{ purchase_detail.price_unit }}</td>
+                                <td>GTQ. {{ purchase_detail.price_unit }}</td>
                                 <td>{{ purchase_detail.quantity }}</td>
-                                <td>S/. {{ purchase_detail.total }}</td>
+                                <td>GTQ. {{ purchase_detail.total }}</td>
                                 <td>
                                     <IconBtn
                                         size="small"

@@ -198,7 +198,7 @@
                                             item-title="title"
                                             item-value="id"
                                             return-object
-                                            placeholder="Search for a product"
+                                            placeholder="Buscar por un producto"
                                             label="¿Que agregamos?"
                                             variant="underlined"
                                             :menu-props="{ maxHeight: '200px' }"
@@ -295,8 +295,8 @@
                                                 <td>{{ movimient.detalle }}</td>
                                                 <template v-if="movimient.entrada">
                                                     <td>{{ movimient.entrada.quantity }}</td>
-                                                    <td>S/.{{ movimient.entrada.price_unit }}</td>
-                                                    <td>S/. {{ movimient.entrada.total }}</td>
+                                                    <td>GTQ{{ movimient.entrada.price_unit }}</td>
+                                                    <td>GTQ {{ movimient.entrada.total }}</td>
                                                 </template>
                                                 <template v-if="!movimient.entrada">
                                                     <td></td>
@@ -306,8 +306,8 @@
 
                                                 <template v-if="movimient.salida">
                                                     <td>{{ movimient.salida.quantity }}</td>
-                                                    <td>S/.{{ movimient.salida.price_unit }}</td>
-                                                    <td>S/. {{ movimient.salida.total }}</td>
+                                                    <td>GTQ{{ movimient.salida.price_unit }}</td>
+                                                    <td>GTQ {{ movimient.salida.total }}</td>
                                                 </template>
                                                 <template v-if="!movimient.salida">
                                                     <td></td>
@@ -316,8 +316,8 @@
                                                 </template>
 
                                                 <td>{{ movimient.existencia.quantity }}</td>
-                                                <td>S/.{{ movimient.existencia.price_unit }}</td>
-                                                <td>S/. {{ movimient.existencia.total }}</td>
+                                                <td>GTQ{{ movimient.existencia.price_unit }}</td>
+                                                <td>GTQ {{ movimient.existencia.total }}</td>
                                             </tr>
                                         </template>
                                     </template>
@@ -350,8 +350,8 @@
 
                                                 <template v-if="movimient.entrada">
                                                     <td>{{ movimient.entrada.quantity }}</td>
-                                                    <td>S/.{{ movimient.entrada.price_unit }}</td>
-                                                    <td>S/. {{ movimient.entrada.total }}</td>
+                                                    <td>GTQ{{ movimient.entrada.price_unit }}</td>
+                                                    <td>GTQ {{ movimient.entrada.total }}</td>
                                                 </template>
                                                 <template v-if="!movimient.entrada">
                                                     <td></td>
@@ -361,8 +361,8 @@
 
                                                 <template v-if="movimient.salida">
                                                     <td>{{ movimient.salida.quantity }}</td>
-                                                    <td>S/.{{ movimient.salida.price_unit }}</td>
-                                                    <td>S/. {{ movimient.salida.total }}</td>
+                                                    <td>GTQ{{ movimient.salida.price_unit }}</td>
+                                                    <td>GTQ {{ movimient.salida.total }}</td>
                                                 </template>
                                                 <template v-if="!movimient.salida">
                                                     <td></td>
@@ -371,8 +371,8 @@
                                                 </template>
 
                                                 <td>{{ movimient.existencia.quantity }}</td>
-                                                <td>S/.{{ movimient.existencia.price_unit }}</td>
-                                                <td>S/. {{ movimient.existencia.total }}</td>
+                                                <td>GTQ{{ movimient.existencia.price_unit }}</td>
+                                                <td>GTQ {{ movimient.existencia.total }}</td>
                                             </tr>
                                         </template>
                                     </template>

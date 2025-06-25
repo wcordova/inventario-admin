@@ -292,7 +292,7 @@
             let MAX_DISCOUNT = select_product.value.max_discount*0.01 * Number(price_unit.value);//EL DESCUENTO MAXIMO
             if(MAX_DISCOUNT < Number(discount.value)){
                 setTimeout(() => {
-                    warning_warehouse.value = "El descuento maximo del producto es : S/." + MAX_DISCOUNT;
+                    warning_warehouse.value = "El descuento maximo del producto es : GTQ." + MAX_DISCOUNT;
                 }, 25);
                 return;
             }
@@ -761,7 +761,7 @@
                                     item-title="title"
                                     item-value="id"
                                     return-object
-                                    placeholder="Search for a product"
+                                    placeholder="Buscar por un producto"
                                     label="¿Que agregamos?"
                                     variant="underlined"
                                     :menu-props="{ maxHeight: '200px' }"
@@ -925,22 +925,22 @@
                                         {{ sale_detail.unit.name }}
                                     </td>
                                     <td style="white-space: nowrap;">
-                                       S/. {{ sale_detail.price }}
+                                       GTQ. {{ sale_detail.price }}
                                     </td>
                                     <td>
                                         {{ sale_detail.quantity }}
                                     </td>
                                     <td style="white-space: nowrap;">
-                                       S/. {{ sale_detail.discount }}
+                                       GTQ. {{ sale_detail.discount }}
                                     </td>
                                     <td style="white-space: nowrap;">
-                                        S/. {{ sale_detail.igv }}
+                                        GTQ. {{ sale_detail.igv }}
                                     </td>
                                     <td style="white-space: nowrap;">
-                                        S/. {{ sale_detail.subtotal }}
+                                        GTQ. {{ sale_detail.subtotal }}
                                     </td>
                                     <td style="white-space: nowrap;">
-                                        S/. {{ sale_detail.total }}
+                                        GTQ. {{ sale_detail.total }}
                                     </td>
                                     <td>
                                         <div class="d-flex gap-1">
@@ -970,19 +970,19 @@
                         <table style="width: 100%;">
                             <tr>
                                 <td>Impuestos</td>
-                                <td>S/. {{ igv_total }}</td>
+                                <td>GTQ. {{ igv_total }}</td>
                             </tr>
                             <tr>
                                 <td>Descuento</td>
-                                <td>S/. {{ discount_total }}</td>
+                                <td>GTQ. {{ discount_total }}</td>
                             </tr>
                             <tr>
                                 <td>SubTotal</td>
-                                <td>S/. {{ subtotal_original }}</td>
+                                <td>GTQ. {{ subtotal_original }}</td>
                             </tr>
                             <tr>
                                 <td>Total</td>
-                                <td>S/. {{ total_all }}</td>
+                                <td>GTQ. {{ total_all }}</td>
                             </tr>
                         </table>
                     </VCol>
@@ -1057,7 +1057,7 @@
                                                 {{ payment.method_payment }}
                                             </td>
                                             <td>
-                                                S/. {{ payment.amount }}
+                                                GTQ. {{ payment.amount }}
                                             </td>
                                             <td>
                                                 <IconBtn
@@ -1076,12 +1076,12 @@
                                         </tr>
                                         <tr>
                                             <td>Total</td>
-                                            <td>S/. {{ payment_total }}</td>
+                                            <td>GTQ. {{ payment_total }}</td>
                                             <td></td>
                                         </tr>
                                         <tr>
                                             <td>Deuda</td>
-                                            <td>S/. {{ (total_all - payment_total).toFixed(2) }}</td>
+                                            <td>GTQ. {{ (total_all - payment_total).toFixed(2) }}</td>
                                             <td></td>
                                         </tr>
                                     </tbody>

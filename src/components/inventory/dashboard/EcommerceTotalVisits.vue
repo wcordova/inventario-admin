@@ -36,7 +36,7 @@
     <VCardText>
       <div class="d-flex align-center justify-space-between">
         <div class="text-body-1">
-          Total Visits
+          Total Visitas
         </div>
         <div class="d-flex justify-center" v-if="variation_percentage_sale_total_payment_complete >= 0">
           <span class="text-success">+{{variation_percentage_sale_total_payment_complete}}%</span>
@@ -56,7 +56,7 @@
         </div>
       </div>
       <h4 class="text-h4">
-        S/. {{ sale_total_payment_complete_month_current }}
+        GTQ. {{ sale_total_payment_complete_month_current }}
       </h4>
     </VCardText>
 

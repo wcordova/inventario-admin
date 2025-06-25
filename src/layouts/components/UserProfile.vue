@@ -7,38 +7,43 @@ const userProfileList = [
   {
     type: 'navItem',
     icon: 'ri-user-line',
-    title: 'Profile',
+    title: 'Perfil',
     href: '#',
+    dev: true,
   },
   {
     type: 'navItem',
     icon: 'ri-settings-4-line',
-    title: 'Settings',
+    title: 'Configuración',
     href: '#',
+    dev: true,
   },
   {
     type: 'navItem',
     icon: 'ri-file-text-line',
-    title: 'Billing Plan',
+    title: 'Plan',
     href: '#',
     chipsProps: {
       color: 'error',
       text: '4',
       size: 'small',
     },
+    dev: true,
   },
   { type: 'divider' },
   {
     type: 'navItem',
     icon: 'ri-money-dollar-circle-line',
-    title: 'Pricing',
+    title: 'Precios',
     href: '#',
+    dev: true,
   },
   {
     type: 'navItem',
     icon: 'ri-question-line',
     title: 'FAQ',
     href: '#',
+    dev: true,
   },
 ]
 
@@ -50,6 +55,14 @@ const logout = async() => {
 
   // await router.push("/login");
   window.location.reload();
+}
+
+const handleMenuClick = (item) => {
+  if (item.dev) {
+    alert('En desarrollo...');
+  } else {
+    
+  }
 }
 </script>
 
@@ -101,8 +114,8 @@ const logout = async() => {
             >
               <VListItem
                 v-if="item.type === 'navItem'"
-                :href="item.href"
                 class="px-4"
+                @click="handleMenuClick(item)"
               >
                 <template #prepend>
                   <VIcon
@@ -138,7 +151,7 @@ const logout = async() => {
                 append-icon="ri-logout-box-r-line"
                 @click="logout"
               >
-                Logout
+                Salir
               </VBtn>
             </VListItem>
           </PerfectScrollbar>

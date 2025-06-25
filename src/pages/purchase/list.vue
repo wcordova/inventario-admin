@@ -128,14 +128,14 @@
 </script>
 <template>
     <div>
-        <VCard title="🗃️ Purchases">
+        <VCard title="🗃️ Compras">
             <VCardText>
                 <VRow class="">
                     <VCol cols="10">
                         <VRow>
                             <VCol cols="3">
                                 <VTextField
-                                    placeholder="Search N° Purchase"
+                                    placeholder="Buscar N° Compra"
                                     density="compact"
                                     class="me-3"
                                     v-model="searchQuery"
@@ -201,7 +201,7 @@
                             </VCol>
                             <VCol cols="3">
                                 <VTextField
-                                    placeholder="Search Product"
+                                    placeholder="Buscar Producto"
                                     density="compact"
                                     class="me-3"
                                     v-model="search_product"
@@ -277,7 +277,7 @@
                         Estado de E.
                     </th>
                     <th class="text-uppercase">
-                        Action
+                        Acción
                     </th>
                 </tr>
                </thead>

@@ -15,24 +15,24 @@
         console.log(resp);
         statisticsVertical.value = [
             {
-              title: 'Total Sales',
+              title: 'Total Ventas',
               color: 'primary',
               icon: 'ri-shopping-cart-line',
-              stats: 'S/. '+resp.total_sales_month_current,
+              stats: 'GTQ. '+resp.total_sales_month_current,
               change: resp.variation_percentage_total_sales,
             },
             {
               title: resp.sucursales_most_sales_month_current ?  resp.sucursales_most_sales_month_current.sucursale_most_sales : 'No hay una sucursal',
               color: 'success',
               icon: 'ri-handbag-line',
-              stats: resp.sucursales_most_sales_month_current ? 'S/. '+resp.sucursales_most_sales_month_current.total_sales : 0,
+              stats: resp.sucursales_most_sales_month_current ? 'GTQ '+resp.sucursales_most_sales_month_current.total_sales : 0,
               change: resp.variation_percentage_sucursal_most_sale,
             },
             {
-              title: 'Total Purchase',
+              title: 'Compra Total',
               color: 'secondary',
               icon: 'ri-truck-line',
-              stats: 'S/. '+resp.purchase_total_month_current,
+              stats: 'GTQ '+resp.purchase_total_month_current,
               change: resp.variation_percentage_purchase,
             },
           ]
@@ -56,7 +56,7 @@
           {
               title: 'Asesor Comercial',
               subtitle: resp.asesores_m_most_sales_month_current ? resp.asesores_m_most_sales_month_current.asesor_full_name : 'No hay',
-              stats: resp.asesores_m_most_sales_month_current ? 'S/. '+Number(resp.asesores_m_most_sales_month_current.total_sales).toFixed(2) : 0,
+              stats: resp.asesores_m_most_sales_month_current ? 'GTQ '+Number(resp.asesores_m_most_sales_month_current.total_sales).toFixed(2) : 0,
               change: resp.variation_percentage_asesor_m_most_sales,
               image: 'https://cdn-icons-png.flaticon.com/512/3271/3271504.png',
               imgWidth: 99,
@@ -65,7 +65,7 @@
           {
               title: 'Asesora Comercial',
               subtitle: resp.asesores_f_most_sales_month_current ? resp.asesores_f_most_sales_month_current.asesor_full_name : 'No hay',
-              stats: resp.asesores_f_most_sales_month_current ? 'S/. '+Number(resp.asesores_f_most_sales_month_current.total_sales).toFixed(2) : 0,
+              stats: resp.asesores_f_most_sales_month_current ? 'GTQ '+Number(resp.asesores_f_most_sales_month_current.total_sales).toFixed(2) : 0,
               change: resp.variation_percentage_asesor_f_most_sales,
               image: 'https://cdn-icons-png.flaticon.com/512/3271/3271502.png',
               imgWidth: 85,

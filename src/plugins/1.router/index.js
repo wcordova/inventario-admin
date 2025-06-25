@@ -29,7 +29,6 @@ const router = createRouter({
         redirect: to => {
           // TODO: Get type from backend
           const userData = localStorage.getItem("user");//useCookie('userData')
-          console.log(userData);
           if (userData)
             return { name: 'dashboard' }
           
@@ -209,7 +208,7 @@ const router = createRouter({
         meta:{
           permission: 'edit_purchase',
         }
-      }
+      },
     ]].map(route => recursiveLayouts(route)),
   ],
 })

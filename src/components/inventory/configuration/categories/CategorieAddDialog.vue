@@ -28,12 +28,12 @@ const store = async() => {
     }, 50);
     return;
   }
-  if(!FILE_IMAGEN.value){
-    setTimeout(() => {
-      warning.value = "Se debe subir una imagen para la categoria";
-    }, 50);
-    return;
-  }
+  // if(!FILE_IMAGEN.value){
+  //   setTimeout(() => {
+  //     warning.value = "Se debe subir una imagen para la categoria";
+  //   }, 50);
+  //   return;
+  // }
 
   let formData = new FormData();
   formData.append("title",name.value);
@@ -109,7 +109,7 @@ const dialogVisibleUpdate = val => {
       <VCardText class="pt-5">
         <div class="text-center pb-6">
           <h4 class="text-h4 mb-2">
-            Add Categorie
+            Agregar categoria
           </h4>
         </div>
 

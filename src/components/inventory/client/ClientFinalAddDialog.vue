@@ -17,7 +17,7 @@ const emit = defineEmits([
 const full_name = ref(null);
 const email  = ref(null);
 const phone  = ref(null);
-const type_document  = ref('DNI');
+const type_document  = ref('NIT');
 const n_document  = ref(null);
 const address  = ref(null);
 const name = ref(null);
@@ -155,7 +155,7 @@ const store = async() => {
       surname.value = '';
       email.value = '';
       phone.value = '';
-      type_document.value = 'DNI';
+      type_document.value = 'DPI';
       n_document.value = '';
       gender.value = 'M';
       address.value = '';
@@ -216,7 +216,7 @@ const dialogVisibleUpdate = val => {
       <VCardText class="pt-5">
         <div class="text-center pb-6">
           <h4 class="text-h4 mb-2">
-            Add Client Final
+            Agregar Cliente Final
           </h4>
         </div>
 
@@ -291,10 +291,9 @@ const dialogVisibleUpdate = val => {
             >
                 <VSelect
                     :items="[
-                        'DNI',
-                        'PASAPORTE',
-                        'CARNET DE EXTRANJERIA',
-                        'TARJETA MILITAR'
+                        'NIT',
+                        'DPI',
+                        'PASAPORTE'
                     ]"
                     v-model="type_document"
                     label="Tipo de documento"

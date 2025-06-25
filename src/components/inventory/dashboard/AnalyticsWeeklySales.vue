@@ -150,13 +150,13 @@ const sales_for_month_year = async() => {
     salesReport.value = [
       {
         title: 'Ventas - '+year_selected.value,
-        amount: "S/. " +resp.total_sales_year_current,
+        amount: "GTQ/. " +resp.total_sales_year_current,
         avatarColor: 'primary',
         avatarIcon: 'ri-funds-line',
       },
       {
         title: 'Ventas - '+(Number(year_selected.value) - 1),
-        amount: "S/. " +resp.total_sales_year_before,
+        amount: "GTQ/. " +resp.total_sales_year_before,
         avatarColor: 'warning',
         avatarIcon: 'ri-money-dollar-circle-line',
       },
@@ -183,8 +183,8 @@ onMounted(() => {
 
 <template>
   <VCard
-    title="Sales x Year"
-    subtitle="Total 85.4k Sales"
+    title="Ventas x año"
+    subtitle="Total ventas"
   >
     <template #append>
       <VRow style="width: 350px;">

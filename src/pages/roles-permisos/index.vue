@@ -18,7 +18,7 @@
             key: 'permissions_pluck',
         },
         {
-            title: 'Action',
+            title: 'Acción',
             key: 'action',
         },
     ]
@@ -39,7 +39,6 @@
                     console.log(response._data.error);
                 }
             })
-            console.log(resp);
             list_roles.value = resp.roles;
         } catch (error) {
             console.log(error);
@@ -47,7 +46,6 @@
     }
 
     const addNewRole = (NewRole) => {
-        console.log(NewRole);
         let backup = list_roles.value;
         list_roles.value = [];
         backup.unshift(NewRole);
@@ -103,7 +101,7 @@
                 <VRow class="justify-space-between">
                     <VCol cols="3">
                         <VTextField
-                            placeholder="Search Role"
+                            placeholder="Buscar Role"
                             density="compact"
                             class="me-3"
                             v-model="searchQuery"
@@ -112,7 +110,7 @@
                     </VCol>
                     <VCol cols="2" class="text-end">
                         <VBtn v-if="isPermission('register_role')" @click="isRoleAddDialogVisible = !isRoleAddDialogVisible">
-                            Add Role
+                            Agregar Role
                             <VIcon
                                 end
                                 icon="ri-add-line"

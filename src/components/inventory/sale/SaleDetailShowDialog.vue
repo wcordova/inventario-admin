@@ -131,7 +131,7 @@ onMounted(() => {
                                 {{ sale_detail.quantity }}
                             </td>
                             <td style="text-wrap-mode: nowrap;">
-                                S/. {{ sale_detail.total }}
+                              GTQ. {{ sale_detail.total }}
                             </td>
                         </tr>
                     </tbody>

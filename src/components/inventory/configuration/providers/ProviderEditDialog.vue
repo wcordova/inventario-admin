@@ -46,7 +46,7 @@ const update = async() => {
   }
   if(!ruc.value){
     setTimeout(() => {
-      warning.value = "Se debe llenar el ruc del proveedor";
+      warning.value = "Se debe llenar el Nit del proveedor";
     }, 50);
     return;
   }
@@ -194,7 +194,7 @@ onMounted(() => {
               <VTextField
                 v-model="ruc"
                 type="number"
-                label="Ruc"
+                label="Nit"
                 placeholder="Example: 9999999"
               />
             </VCol>
