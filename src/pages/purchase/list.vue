@@ -117,8 +117,15 @@
         }
     }
 
+    const getApiBaseUrl = () => {
+        // Usa el mismo subdominio y protocolo que el frontend, pero cambia el puerto
+        const port = import.meta.env.VITE_API_PORT || '8000';
+        return `${window.location.protocol}//${window.location.hostname}:${port}/api/`;
+    };
+
     const showPdf = (purchase) => {
-        window.open(import.meta.env.VITE_API_BASE_URL+"purchase-pdf/"+purchase.id,'_blank');
+        const apiBaseUrl = getApiBaseUrl();
+        window.open(apiBaseUrl+"purchase-pdf/"+purchase.id,'_blank');
     }
 
     onMounted(() => {
