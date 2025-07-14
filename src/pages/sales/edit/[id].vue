@@ -661,6 +661,7 @@
 
     onMounted(() => {
         config();
+        show();
     })
 </script>
 <template>
