@@ -90,7 +90,11 @@
         if(search_product.value){
             QUERY_PARAMS += "&search_product="+search_product.value;
         }
-        window.open(import.meta.env.VITE_API_BASE_URL+'sales-excel?z=1'+QUERY_PARAMS,'_blank');
+        
+        const apiBaseUrl = getApiBaseUrl();
+        window.open(apiBaseUrl+'sales-excel?z=1'+QUERY_PARAMS,'_blank');
+        //window.open(import.meta.env.VITE_API_BASE_URL+'sales-excel?z=1'+QUERY_PARAMS,'_blank');
+
     }
 
     const addDeleteProduct = (Product) => {
@@ -142,6 +146,7 @@
         const apiBaseUrl = getApiBaseUrl();
         window.open(apiBaseUrl+"sales-pdf/"+sale.id,'_blank');
     }
+    
 
     onMounted(() => {
         list();
