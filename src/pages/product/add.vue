@@ -51,7 +51,7 @@ const product = ref({
   is_discount: 1,
   max_discount: 0,
   tax_selected: 1,
-  importe_iva: 18,
+  importe_iva: 12,
   disponibilidad: 1,
   state: 1,
   warranty_day: 30,
@@ -247,12 +247,12 @@ const store = async() => {
       }, 15);
       return;
     }
-    if(fileData.value.length == 0){
-      setTimeout(() => {
-        warning.value = "Es requerido agregar una imagen al producto";
-      }, 15);
-      return;
-    }
+    // if(fileData.value.length == 0){
+    //   setTimeout(() => {
+    //     warning.value = "Es requerido agregar una imagen al producto";
+    //   }, 15);
+    //   return;
+    // }
     if(product.value.is_discount == 2 && product.value.max_discount <= 0){
       setTimeout(() => {
         warning.value = "Es requerido agregar una descuento maximo al producto";
@@ -330,7 +330,7 @@ const resetForm = () => {
     is_discount: 1,
     max_discount: 0,
     tax_selected: 1,
-    importe_iva: 18,
+    importe_iva: 12,
     disponibilidad: 1,
     state: 1,
     warranty_day: 30,
@@ -811,7 +811,7 @@ onMounted(() => {
                     {{ product_wallet.type_client_name }}
                   </td>
                   <td>
-                    {{ product_wallet.price }} PEN
+                    {{ product_wallet.price }} GTQ
                   </td>
                   <td>
                     <IconBtn
@@ -851,7 +851,7 @@ onMounted(() => {
                 <p class="my-0">¿Regalo?</p>
                 <VCheckbox
                   label="SI"
-                  value="2"
+                  value="1"
                   v-model="product.is_gift"
                 />
               </div>
@@ -861,7 +861,7 @@ onMounted(() => {
                   <p class="my-0">¿Tiene Descuento?</p>
                   <VCheckbox
                     label="SI"
-                    value="2"
+                    value="1"
                     v-model="product.is_discount"
                   />
                 </div>
@@ -870,7 +870,7 @@ onMounted(() => {
                       label="% de descuento maximo:"
                       type="number"
                       v-model="product.max_discount"
-                      placeholder="18%"
+                      placeholder="12%"
                     />
                 </div>
               </div>
@@ -911,7 +911,7 @@ onMounted(() => {
                 label="Importe IVA:"
                 type="number"
                 v-model="product.importe_iva"
-                placeholder="18%"
+                placeholder="12%"
               />
 
               <VSelect

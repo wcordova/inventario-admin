@@ -90,7 +90,11 @@
         if(search_product.value){
             QUERY_PARAMS += "&search_product="+search_product.value;
         }
-        window.open(import.meta.env.VITE_API_BASE_URL+'sales-excel?z=1'+QUERY_PARAMS,'_blank');
+        
+        const apiBaseUrl = getApiBaseUrl();
+        window.open(apiBaseUrl+'sales-excel?z=1'+QUERY_PARAMS,'_blank');
+        //window.open(import.meta.env.VITE_API_BASE_URL+'sales-excel?z=1'+QUERY_PARAMS,'_blank');
+
     }
 
     const addDeleteProduct = (Product) => {
@@ -132,9 +136,17 @@
         sale_selected_show.value = sale;
     }
 
+    const getApiBaseUrl = () => {
+        // Usa el mismo subdominio y protocolo que el frontend, pero cambia el puerto
+        const port = import.meta.env.VITE_API_PORT || '8000';
+        return `${window.location.protocol}//${window.location.hostname}:${port}/api/`;
+    };
+
     const showPdf = (sale) => {
-        window.open(import.meta.env.VITE_API_BASE_URL+"sales-pdf/"+sale.id,'_blank');
+        const apiBaseUrl = getApiBaseUrl();
+        window.open(apiBaseUrl+"sales-pdf/"+sale.id,'_blank');
     }
+    
 
     onMounted(() => {
         list();

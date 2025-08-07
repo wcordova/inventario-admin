@@ -369,10 +369,10 @@
         <div class="d-flex flex-wrap justify-space-between gap-4 mb-6">
             <div class="d-flex flex-column justify-center">
                 <h4 class="text-h4 mb-1">
-                    🚚 Edit Transport : {{ route.params.id }}
+                    🚚 Editar transporte : {{ route.params.id }}
                 </h4>
                 <p class="text-body-1 mb-0">
-                Orders placed across your store
+                    Pedidos realizados en su tienda
                 </p>
             </div>
         </div>
@@ -682,7 +682,7 @@
                                 </td>
                                 <td>
                                     <VTextField
-                                        label="Igv"
+                                        label="IVA"
                                         placeholder=""
                                         type="number"
                                         v-model="igv"

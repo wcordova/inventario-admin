@@ -50,6 +50,7 @@
     const items = ref([]);
     const warning_warehouse = ref(null);
     const warning_client_product = ref(null);
+
     const querySelections = query => {
         loading.value = true
 
@@ -87,6 +88,7 @@
             }, 25);
             return;
         }
+        console.log("query: " + query);
         if(query.length > 3){
             querySelections(query)
         }else{
@@ -659,6 +661,7 @@
 
     onMounted(() => {
         config();
+        show();
     })
 </script>
 <template>
@@ -666,10 +669,10 @@
         <div class="d-flex flex-wrap justify-space-between gap-4 mb-6">
             <div class="d-flex flex-column justify-center">
                 <h4 class="text-h4 mb-1">
-                    🛍️ Edit Sale/Cotización : #{{ route.params.id }}
+                    🛍️ Edit Venta/Cotización : #{{ route.params.id }}
                 </h4>
                 <p class="text-body-1 mb-0">
-                    Orders placed across your store
+                    Ordenes realizadas en la tienda
                 </p>
             </div>
         </div>

@@ -44,8 +44,10 @@ function getCurrentSubdomain() {
   return parts[0];
 }
 
+const API_BASE = import.meta.env.VITE_API_BASE;
+
 export const $api = ofetch.create({
-  baseURL: `http://${getCurrentSubdomain()}.localhost:8000/api`,
+  baseURL: `http://${getCurrentSubdomain()}.${API_BASE}`,
   async onRequest(response) {
     const accessToken = localStorage.getItem("token");//useCookie('accessToken').value
     if(isTokenExpired(accessToken) && response.request != "auth/login"){

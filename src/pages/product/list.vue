@@ -103,8 +103,16 @@
         if(disponibilidad.value){
             QUERY_PARAMS += "&disponibilidad="+disponibilidad.value;
         }
-        window.open(import.meta.env.VITE_API_BASE_URL+'products-excel?z=1'+QUERY_PARAMS,'_blank');
+        const apiBaseUrl = getApiBaseUrl();
+        window.open(apiBaseUrl+'products-excel?z=1'+QUERY_PARAMS,'_blank');
+        //window.open(import.meta.env.VITE_API_BASE_URL+'products-excel?z=1'+QUERY_PARAMS,'_blank');
     }
+
+    const getApiBaseUrl = () => {
+        // Usa el mismo subdominio y protocolo que el frontend, pero cambia el puerto
+        const port = import.meta.env.VITE_API_PORT || '8000';
+        return `${window.location.protocol}//${window.location.hostname}:${port}/api/`;
+    };
 
     const importProducts = () => {
         list();
