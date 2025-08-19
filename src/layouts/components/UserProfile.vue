@@ -53,8 +53,8 @@ const logout = async() => {
   localStorage.removeItem("user");
   localStorage.removeItem("token");
 
-  // await router.push("/login");
-  window.location.reload();
+  await router.push("/login");
+  //window.location.reload();
 }
 
 const handleMenuClick = (item) => {
