@@ -109,9 +109,12 @@
     }
 
     const getApiBaseUrl = () => {
-        // Usa el mismo subdominio y protocolo que el frontend, pero cambia el puerto
-        const port = import.meta.env.VITE_API_PORT || '8000';
-        return `${window.location.protocol}//${window.location.hostname}:${port}/api/`;
+        const port = import.meta.env.VITE_API_PORT;
+        if (port) {
+            return `${window.location.protocol}//${window.location.hostname}:${port}/api/`;
+        } else {
+            return `${window.location.protocol}//${window.location.hostname}/api/`;
+        }
     };
 
     const importProducts = () => {

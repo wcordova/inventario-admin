@@ -59,48 +59,48 @@ const store = async() => {
     }, 50);
     return;
   }
-  if(!phone.value){
-    setTimeout(() => {
-      warning.value = "Se debe llenar el telefono del cliente";
-    }, 50);
-    return;
-  }
+  // if(!phone.value){
+  //   setTimeout(() => {
+  //     warning.value = "Se debe llenar el telefono del cliente";
+  //   }, 50);
+  //   return;
+  // }
   if(!n_document.value){
     setTimeout(() => {
       warning.value = "Se debe llenar el n° de document del cliente";
     }, 50);
     return;
   }
-  if(!type_document.value){
-    setTimeout(() => {
-      warning.value = "Se debe un tipo de documento para el cliente";
-    }, 50);
-    return;
-  }
-  if(!ubigeo_region.value){
-    setTimeout(() => {
-      warning.value = "Se debe seleccionar una region para el cliente";
-    }, 50);
-    return;
-  }
-  if(!ubigeo_provincia.value){
-    setTimeout(() => {
-      warning.value = "Se debe seleccionar un departamento para el cliente";
-    }, 50);
-    return;
-  }
-  if(!ubigeo_distrito.value){
-    setTimeout(() => {
-      warning.value = "Se debe debe seleccionar un municipio para el cliente";
-    }, 50);
-    return;
-  }
-  if(!address.value){
-    setTimeout(() => {
-      warning.value = "Se debe debe una dirección para el cliente";
-    }, 50);
-    return;
-  }
+  // if(!type_document.value){
+  //   setTimeout(() => {
+  //     warning.value = "Se debe un tipo de documento para el cliente";
+  //   }, 50);
+  //   return;
+  // }
+  // if(!ubigeo_region.value){
+  //   setTimeout(() => {
+  //     warning.value = "Se debe seleccionar una region para el cliente";
+  //   }, 50);
+  //   return;
+  // }
+  // if(!ubigeo_provincia.value){
+  //   setTimeout(() => {
+  //     warning.value = "Se debe seleccionar un departamento para el cliente";
+  //   }, 50);
+  //   return;
+  // }
+  // if(!ubigeo_distrito.value){
+  //   setTimeout(() => {
+  //     warning.value = "Se debe debe seleccionar un municipio para el cliente";
+  //   }, 50);
+  //   return;
+  // }
+  // if(!address.value){
+  //   setTimeout(() => {
+  //     warning.value = "Se debe debe una dirección para el cliente";
+  //   }, 50);
+  //   return;
+  // }
 
   let REGION_SELECTED = REGIONES_L.find((region) => region.id == ubigeo_region.value);
   if(REGION_SELECTED){
@@ -132,7 +132,7 @@ const store = async() => {
     region: region.value,
     provincia: provincia.value,
     distrito: distrito.value,
-    type_client:type_client.value,
+    type_client:1,
     state: 1,
   }
 
@@ -174,15 +174,15 @@ const store = async() => {
 }
 
 onMounted(() => {
-  console.log(REGIONES_L,PROVINCIAS_L,DISTRITOS_L);
+  //console.log(REGIONES_L,PROVINCIAS_L,DISTRITOS_L);
 })
 
 watch(ubigeo_region,(value) => {
-  console.log(value);
+  //console.log(value);
   PROVINCIA_SELECTS.value = PROVINCIAS_L.filter((provincia) => provincia.department_id == value);
 })
 watch(ubigeo_provincia,(value) => {
-  console.log(value);
+  //console.log(value);
   DISTRITO_SELECTS.value = DISTRITOS_L.filter((distrito) => distrito.province_id == value);
 })
 const onFormSubmit = () => {
@@ -246,45 +246,6 @@ const dialogVisibleUpdate = val => {
                 placeholder="Example: Jose"
               />
             </VCol>
-            
-            <VCol
-              cols="6"
-            >
-                <VSelect
-                    :items="[
-                        {
-                        id: 1,
-                        name: 'Cliente Final'
-                        },
-                    ]"
-                    item-title="name"
-                    item-value="id"
-                    placeholder="Select"
-                    label="Tipo de cliente"
-                    v-model="type_client"
-                    />
-            </VCol>
-
-            <VCol
-              cols="6"
-            >
-              <VTextField
-                v-model="email"
-                label="Correo"
-                placeholder="Example: laravest@gmail.com"
-              />
-            </VCol>
-
-            <VCol
-              cols="6"
-            >
-              <VTextField
-                v-model="phone"
-                type="number"
-                label="Telefono"
-                placeholder="Example: 9999999"
-              />
-            </VCol>
 
             <VCol
               cols="6"
@@ -307,11 +268,48 @@ const dialogVisibleUpdate = val => {
             >
               <VTextField
                 v-model="n_document"
-                type="number"
                 label="N° Document"
-                placeholder="Example: 9999999"
               />
             </VCol>
+            
+            <!-- <VCol
+              cols="6"
+            >
+                <VSelect
+                    :items="[
+                        {
+                        id: 1,
+                        name: 'Cliente Final'
+                        },
+                    ]"
+                    item-title="name"
+                    item-value="id"
+                    placeholder="Select"
+                    label="Tipo de cliente"
+                    v-model="type_client"
+                    />
+            </VCol> -->
+
+            <VCol
+              cols="6"
+            >
+              <VTextField
+                v-model="email"
+                label="Correo"
+                placeholder="Example: micorreo@gmail.com"
+              />
+            </VCol>
+
+            <VCol
+              cols="6"
+            >
+              <VTextField
+                v-model="phone"
+                type="number"
+                label="Telefono"
+                placeholder="Example: 9999999"
+              />
+            </VCol>           
 
             <VCol
               cols="6"
@@ -371,10 +369,7 @@ const dialogVisibleUpdate = val => {
                     placeholder="Select Item"
                     eager
                 />
-            </VCol>
-            <VCol
-              cols="4"
-            >
+                <br>
                 <VSelect
                     :items="PROVINCIA_SELECTS"
                     v-model="ubigeo_provincia"
@@ -384,10 +379,7 @@ const dialogVisibleUpdate = val => {
                     placeholder="Select Item"
                     eager
                 />
-            </VCol>
-            <VCol
-              cols="4"
-            >
+                <br>
                 <VSelect
                     :items="DISTRITO_SELECTS"
                     v-model="ubigeo_distrito"
@@ -397,8 +389,7 @@ const dialogVisibleUpdate = val => {
                     placeholder="Select Item"
                     eager
                 />
-            </VCol>
-            
+            </VCol>            
 
             <VCol
               cols="12"

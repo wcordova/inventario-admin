@@ -235,7 +235,7 @@
                         Fecha de emisión
                     </th>
                     <th class="text-uppercase">
-                        Estado de E.
+                        Estado de Entrega
                     </th>
                     <th class="text-uppercase">
                         Acción
