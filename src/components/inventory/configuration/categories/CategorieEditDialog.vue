@@ -16,6 +16,7 @@ const emit = defineEmits([
   'editCategorie'
 ])
 const name = ref(null);
+const sku_prefix = ref('');
 const FILE_IMAGEN = ref(null);
 const PREVIZUALIZA_IMAGEN = ref(null);
 const state = ref(1);
@@ -42,6 +43,7 @@ const update = async() => {
 
   let formData = new FormData();
   formData.append("title",name.value);
+  formData.append("sku_prefix", sku_prefix.value || '');
   if(FILE_IMAGEN.value){
       formData.append("image",FILE_IMAGEN.value);
   }
@@ -97,6 +99,7 @@ const dialogVisibleUpdate = val => {
 }
 onMounted(() => {
   name.value = props.categorieSelected.title;
+  sku_prefix.value = props.categorieSelected.sku_prefix || '';
   state.value = props.categorieSelected.state;
   PREVIZUALIZA_IMAGEN.value = props.categorieSelected.imagen;  
 })
@@ -137,6 +140,15 @@ onMounted(() => {
                 v-model="name"
                 label="Nombre"
                 placeholder="Example: Memory"
+              />
+            </VCol>
+            <VCol cols="12">
+              <VTextField
+                v-model="sku_prefix"
+                label="Prefijo SKU (opcional)"
+                placeholder="Ej: MEM"
+                hint="Vacío = se deriva del nombre de la categoría"
+                persistent-hint
               />
             </VCol>
             <VCol

@@ -12,6 +12,7 @@ const emit = defineEmits([
   'addCategorie'
 ])
 const name = ref(null);
+const sku_prefix = ref('');
 const FILE_IMAGEN = ref(null);
 const PREVIZUALIZA_IMAGEN = ref(null);
 const warning = ref(null);
@@ -37,6 +38,9 @@ const store = async() => {
 
   let formData = new FormData();
   formData.append("title",name.value);
+  if (sku_prefix.value) {
+    formData.append("sku_prefix", sku_prefix.value);
+  }
   formData.append("image",FILE_IMAGEN.value);
   formData.append("state",1);
   try {
@@ -54,6 +58,7 @@ const store = async() => {
       success.value = "La categoria se ha registrado correctamente";
       emit("addCategorie",resp.categorie);
       name.value = '';
+      sku_prefix.value = '';
       FILE_IMAGEN.value = '';
       PREVIZUALIZA_IMAGEN.value = '';
       warning.value = null;
@@ -127,6 +132,15 @@ const dialogVisibleUpdate = val => {
                 v-model="name"
                 label="Nombre"
                 placeholder="Example: Admin"
+              />
+            </VCol>
+            <VCol cols="12">
+              <VTextField
+                v-model="sku_prefix"
+                label="Prefijo SKU (opcional)"
+                placeholder="Ej: ACC (vacío = se deriva del nombre)"
+                hint="Máx. letras/números. Si vacío: primeras 3 letras del nombre"
+                persistent-hint
               />
             </VCol>
             <VCol

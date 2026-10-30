@@ -86,6 +86,15 @@ const warning_price = ref(null);
 const warning = ref(null);
 const error_exits = ref(null);
 const success = ref(null);
+const skuConfig = ref({
+  mode: 'hybrid',
+  prefix: 'PRD',
+  pad: 6,
+  sku_required: false,
+  example: 'PRD-000001',
+});
+const generatingSku = ref(false);
+
 const config = async() => {
   try {
     const resp = await $api("products/config",{
@@ -99,8 +108,26 @@ const config = async() => {
     sucursales.value = resp.sucursales;
     units.value = resp.units;
     warehouses.value = resp.warehouses;
+    if (resp.sku) {
+      skuConfig.value = resp.sku;
+    }
   } catch (error) { 
     console.log(error);
+  }
+}
+
+const generateSku = async () => {
+  generatingSku.value = true;
+  try {
+    const categorieId = product.value.product_categorie_id || '';
+    const resp = await $api(`products/next-sku?product_categorie_id=${categorieId}`, { method: 'GET' });
+    if (resp?.sku) {
+      product.value.sku = resp.sku;
+    }
+  } catch (error) {
+    console.log(error);
+  } finally {
+    generatingSku.value = false;
   }
 }
 
@@ -283,7 +310,7 @@ const update = async() => {
       }, 15);
       return;
     }
-    if(!product.value.sku){
+    if(!product.value.sku && skuConfig.value.sku_required){
       setTimeout(() => {
         warning.value = "Es requerido ingresar el sku del producto";
       }, 15);
@@ -492,11 +519,25 @@ onMounted(() => {
                 cols="12"
                 md="4"
               >
-                <VTextField
-                  label="Sku: "
-                  v-model="product.sku"
-                  placeholder="FXSK123U"
-                />
+                <div class="d-flex gap-2 align-end">
+                  <VTextField
+                    class="flex-grow-1"
+                    label="SKU"
+                    v-model="product.sku"
+                    :placeholder="skuConfig.sku_required ? 'Obligatorio' : `Vacío = se conserva / auto (${skuConfig.example})`"
+                    :hint="'Modo ' + skuConfig.mode"
+                    persistent-hint
+                  />
+                  <VBtn
+                    v-if="!skuConfig.sku_required"
+                    color="primary"
+                    variant="tonal"
+                    :loading="generatingSku"
+                    @click="generateSku"
+                  >
+                    Generar
+                  </VBtn>
+                </div>
               </VCol>
               <VCol
                 cols="12"

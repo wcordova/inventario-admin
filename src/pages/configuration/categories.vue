@@ -9,6 +9,10 @@
             key: 'name',
         },
         {
+            title: 'Prefijo SKU',
+            key: 'sku_prefix',
+        },
+        {
             title: 'Estado',
             key: 'state',
         },
@@ -147,6 +151,10 @@
                             <!-- <small>{{ item.post }}</small> -->
                         </div>
                     </div>
+                </template>
+
+                <template #item.sku_prefix="{ item }">
+                    <span>{{ item.sku_prefix || '—' }}</span>
                 </template>
 
                 <template #item.state="{ item }">
