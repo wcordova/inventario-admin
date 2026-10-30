@@ -35,10 +35,6 @@ watch([
         class="app-logo"
       >
         <VNodeRenderer :nodes="themeConfig.app.logo" />
-
-        <h1 class="app-logo-title leading-normal">
-          {{ themeConfig.app.title }}
-        </h1>
       </RouterLink>
       <VSpacer />
 
