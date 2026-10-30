@@ -1,8 +1,33 @@
+const loginRedirect = (to) => ({
+  name: 'login',
+  query: {
+    ...to.query,
+    to: to.fullPath !== '/' ? to.path : undefined,
+  },
+})
+
+const clearSession = () => {
+  localStorage.removeItem('token')
+  localStorage.removeItem('user')
+}
+
+const parseStoredUser = () => {
+  const userStr = localStorage.getItem('user')
+  if (!userStr)
+    return null
+
+  try {
+    return JSON.parse(userStr)
+  }
+  catch {
+    return null
+  }
+}
+
 export const setupGuards = router => {
   // 👉 router.beforeEach
   // Docs: https://router.vuejs.org/guide/advanced/navigation-guards.html#global-before-guards
-  router.beforeEach((to) => {
-    
+  router.beforeEach(to => {
     /*
          * If it's a public route, continue navigation. This kind of pages are allowed to visited by login & non-login users. Basically, without any restrictions.
          * Examples of public routes are, 404, under maintenance, etc.
@@ -10,13 +35,18 @@ export const setupGuards = router => {
     if (to.meta.public)
       return
 
-    /**
-         * Check if user is logged in by checking if token & user data exists in local storage
-         * Feel free to update this logic to suit your needs
-         */
-    const token = localStorage.getItem("token")
-    const userStr = localStorage.getItem("user")
-    const isLoggedIn = token && userStr
+    const token = localStorage.getItem('token')
+    const user = parseStoredUser()
+    const roleName = user?.role?.name
+    const permissions = Array.isArray(user?.permissions) ? user.permissions : []
+    const isLoggedIn = Boolean(token && user && roleName)
+
+    // Sesión incompleta/corrupta: limpiar y mandar a login
+    if ((token || localStorage.getItem('user')) && !isLoggedIn) {
+      clearSession()
+
+      return loginRedirect(to)
+    }
 
     /*
           If user is logged in and is trying to access login like page, redirect to home
@@ -26,60 +56,21 @@ export const setupGuards = router => {
     if (to.meta.unauthenticatedOnly) {
       if (isLoggedIn)
         return '/'
+
       return
     }
-    let USER = localStorage.getItem("user") ? JSON.parse(localStorage.getItem("user")) : null;
-    if (USER && USER.role.name != 'Super-Admin') {
-      let permissions = USER.permissions;
-      // Si la ruta no requiere permiso (meta.permission undefined), permitir acceso
-      if (!to.meta.permission || permissions.includes(to.meta.permission) || to.meta.permission == 'all') {
-        return true;
-      } else {
-        return { name: 'not-authorized' };
-      }
-    }
-    if (!isLoggedIn && to.matched.length) {
-      /* eslint-disable indent */
-            return isLoggedIn
-                ? { name: 'not-authorized' }
-                : {
-                    name: 'login',
-                    query: {
-                        ...to.query,
-                        to: to.fullPath !== '/' ? to.path : undefined,
-                    },
-                }
-            /* eslint-enable indent */
-    }
 
-    // Verificar permisos del usuario
-    try {
-      const user = JSON.parse(userStr)
-      
-      // Si es Super-Admin, permitir todo
-      if (user.role.name === 'Super-Admin')
-        return true
+    if (!isLoggedIn && to.matched.length)
+      return loginRedirect(to)
 
-      // Verificar permisos específicos
-      if (to.meta.permission) {
-        if (user.permissions.includes(to.meta.permission) || to.meta.permission === 'all')
-          return true
-        return { name: 'not-authorized' }
-      }
-
+    // Super-Admin: acceso total
+    if (roleName === 'Super-Admin')
       return true
-    } catch (error) {
-      console.error("Error en guard:", error);
-      localStorage.removeItem('token')
-      localStorage.removeItem('user')
-      return {
-        name: 'login',
-        query: {
-          ...to.query,
-          to: to.fullPath !== '/' ? to.path : undefined,
-        },
-      }
-    }
 
+    // Si la ruta no requiere permiso, permitir acceso
+    if (!to.meta.permission || to.meta.permission === 'all' || permissions.includes(to.meta.permission))
+      return true
+
+    return { name: 'not-authorized' }
   })
 }

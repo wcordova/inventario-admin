@@ -48,17 +48,22 @@ const API_BASE = import.meta.env.VITE_API_BASE;
 
 export const $api = ofetch.create({
   baseURL: `http://${getCurrentSubdomain()}.${API_BASE}`,
-  async onRequest(response) {
-    const accessToken = localStorage.getItem("token");//useCookie('accessToken').value
-    if(isTokenExpired(accessToken) && response.request != "auth/login"){
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      alert("EL TOKEN A EXPIRADO , INGRESE NUEVAMENTE");
+  async onRequest({ request, options }) {
+    const accessToken = localStorage.getItem("token")
+    const isLoginRequest = String(request).includes("auth/login")
+
+    // Solo validar expiración si hay token; sin token no hay sesión que caducar
+    if (accessToken && isTokenExpired(accessToken) && !isLoginRequest) {
+      localStorage.removeItem("token")
+      localStorage.removeItem("user")
+      alert("EL TOKEN A EXPIRADO , INGRESE NUEVAMENTE")
       setTimeout(() => {
-        window.location.href = "/login"; 
-      }, 50);
+        window.location.href = "/login"
+      }, 50)
+
+      return
     }
-    let options = response.options;
+
     if (accessToken) {
       options.headers = {
         ...options.headers,
