@@ -29,10 +29,6 @@
             key: 'phone',
         },
         {
-            title: 'Ubigeo',
-            key: 'region',
-        },
-        {
             title: 'Estado',
             key: 'state',
         },
@@ -210,10 +206,7 @@
                         {{ client.email }}
                     </td>
                     <td>
-                        {{ client.phone }}
-                    </td>
-                    <td>
-                        {{ client.region }} / {{ client.provincia }} / {{ client.distrito }}
+                        {{ client.phone || '—' }}
                     </td>
                     <td>
                         <VChip color="primary" v-if="client.state == 1">

@@ -6,35 +6,54 @@ import {
 } from '@vueuse/core'
 const dropZoneRef = ref()
 const fileData = ref([])
+const isImageUrlDialogVisible = ref(false)
+const imageUrlInput = ref('')
 const { open, onChange } = useFileDialog({ accept: 'image/*',multiple:false })
+const setSingleImage = (item) => {
+  fileData.value = [item]
+}
 function onDrop(DroppedFiles) {
-  DroppedFiles?.forEach(file => {
-    if (file.type.slice(0, 6) !== 'image/') {
-      alert('Only image files are allowed')
-      
-      return
-    }
-    fileData.value.push({
-      file,
-      url: useObjectUrl(file).value ?? '',
-    })
+  const file = DroppedFiles?.[0]
+  if (!file) return
+  if (file.type.slice(0, 6) !== 'image/') {
+    alert('Only image files are allowed')
+    return
+  }
+  setSingleImage({
+    file,
+    url: useObjectUrl(file).value ?? '',
+    fromUrl: false,
   })
 }
 onChange(selectedFiles => {
-  if(fileData.value.length == 1){
-    alert('Solo permite una imagen')
-    return
-  }
-  if (!selectedFiles)
-    return
-  for (const file of selectedFiles) {
-    fileData.value.push({
-      file,
-      url: useObjectUrl(file).value ?? '',
-    })
-  }
+  if (!selectedFiles?.length) return
+  const file = selectedFiles[0]
+  setSingleImage({
+    file,
+    url: useObjectUrl(file).value ?? '',
+    fromUrl: false,
+  })
 })
 useDropZone(dropZoneRef, onDrop)
+
+const openImageUrlDialog = () => {
+  imageUrlInput.value = fileData.value[0]?.fromUrl || !fileData.value[0]?.file
+    ? (fileData.value[0]?.url || '')
+    : ''
+  isImageUrlDialogVisible.value = true
+}
+
+const applyImageFromUrl = () => {
+  const url = (imageUrlInput.value || '').trim()
+  if (!/^https?:\/\/.+/i.test(url)) {
+    warning.value = 'Ingresa una URL válida que comience con http:// o https://'
+    return
+  }
+  setSingleImage({ file: null, url, fromUrl: true })
+  isImageUrlDialogVisible.value = false
+  imageUrlInput.value = ''
+  warning.value = null
+}
 const route = useRoute('product-edit-id')
 const categories = ref([]);
 const sucursales = ref([]);
@@ -358,7 +377,7 @@ const update = async() => {
     //   }, 15);
     //   return;
     // }
-    if(product.value.is_discount == 2 && product.value.max_discount <= 0){
+    if(Number(product.value.is_discount) === 2 && product.value.max_discount <= 0){
       setTimeout(() => {
         warning.value = "Es requerido agregar una descuento maximo al producto";
       }, 15);
@@ -387,14 +406,19 @@ const update = async() => {
     formData.append("product_categorie_id",product.value.product_categorie_id);
     if(fileData.value.length > 0 && fileData.value[0].file){
         formData.append("image",fileData.value[0].file);
+    } else if (fileData.value.length > 0 && fileData.value[0].fromUrl && fileData.value[0].url) {
+        formData.append("imagen", fileData.value[0].url);
     }
     // formData.append("product_warehouses",JSON.stringify(product_warehouses.value));
     // formData.append("product_wallets",JSON.stringify(product_wallets.value));
 
-    formData.append("is_gift",product.value.is_gift == false ? 1 : product.value.is_gift);
-    formData.append("is_discount",product.value.is_discount == false ? 1 : product.value.is_discount);
-    if(product.value.is_discount == 2){
+    // 1 = No, 2 = Sí
+    formData.append("is_gift", Number(product.value.is_gift) === 2 ? 2 : 1);
+    formData.append("is_discount", Number(product.value.is_discount) === 2 ? 2 : 1);
+    if(Number(product.value.is_discount) === 2){
       formData.append("max_discount",product.value.max_discount);
+    } else {
+      formData.append("max_discount", 0);
     }
     formData.append("tax_selected",product.value.tax_selected);
     formData.append("importe_iva",product.value.importe_iva);
@@ -462,18 +486,23 @@ const show = async() => {
         product.value.price_company = product_selected.value.price_company;
         product.value.description = product_selected.value.description;
         product.value.product_categorie_id = product_selected.value.product_categorie_id;
-        product.value.is_gift = product_selected.value.is_gift+"";
-        product.value.is_discount = product_selected.value.is_discount+"";
+        product.value.is_gift = Number(product_selected.value.is_gift) === 2 ? 2 : 1;
+        product.value.is_discount = Number(product_selected.value.is_discount) === 2 ? 2 : 1;
         product.value.max_discount = product_selected.value.max_discount;
         product.value.tax_selected = product_selected.value.tax_selected;
         product.value.importe_iva = product_selected.value.importe_iva;
         product.value.disponibilidad = product_selected.value.disponibilidad;
         product.value.state = product_selected.value.state;
         product.value.warranty_day = product_selected.value.warranty_day;
-        fileData.value.push({
+        fileData.value = []
+        if (product_selected.value.imagen) {
+          const imagen = product_selected.value.imagen
+          fileData.value.push({
             file: null,
-            url: product_selected.value.imagen
-        })
+            url: imagen,
+            fromUrl: /^https?:\/\//i.test(imagen),
+          })
+        }
 
         product_warehouses.value = product_selected.value.warehouses;
         product_wallets.value = product_selected.value.wallets;
@@ -609,15 +638,19 @@ onMounted(() => {
           </VCol>
         </VRow>
 
-        <!-- 👉 Product Image -->
+        <!-- 👉 Product Image (opcional) -->
         <VCard class="my-6">
           <VCardItem>
             <template #title>
-              Product Image
+              Imagen del producto
+              <span class="text-body-2 text-disabled ms-2">(opcional)</span>
             </template>
             <template #append>
-              <h6 class="text-h6 text-primary cursor-pointer">
-                Add Media from URL
+              <h6
+                class="text-h6 text-primary cursor-pointer"
+                @click="openImageUrlDialog"
+              >
+                Agregar desde URL
               </h6>
             </template>
           </VCardItem>
@@ -642,15 +675,15 @@ onMounted(() => {
                       <VIcon icon="ri-upload-2-line" />
                     </VAvatar>
                     <h4 class="text-h4 text-wrap">
-                      Drag and Drop Your Image Here 2.
+                      Arrastra tu imagen aquí
                     </h4>
-                    <span class="text-disabled">or</span>
+                    <span class="text-disabled">o</span>
 
                     <VBtn
                       variant="outlined"
                       size="small"
                     >
-                      Browse Images
+                      Buscar imagen
                     </VBtn>
                   </div>
 
@@ -678,12 +711,23 @@ onMounted(() => {
                                 height="150px"
                                 class="w-100 mx-auto"
                               />
-                              <div class="mt-2" v-if="item.file">
+                              <div
+                                v-if="item.file"
+                                class="mt-2"
+                              >
                                 <span class="clamp-text text-wrap">
                                   {{ item.file.name }}
                                 </span>
                                 <span>
                                   {{ item.file.size / 1000 }} KB
+                                </span>
+                              </div>
+                              <div
+                                v-else
+                                class="mt-2"
+                              >
+                                <span class="clamp-text text-wrap text-medium-emphasis">
+                                  {{ item.url }}
                                 </span>
                               </div>
                             </VCardText>
@@ -693,7 +737,7 @@ onMounted(() => {
                                 block
                                 @click.stop="fileData.splice(index, 1)"
                               >
-                                Remove
+                                Quitar
                               </VBtn>
                             </VCardActions>
                           </VCard>
@@ -706,6 +750,37 @@ onMounted(() => {
             </div>
           </VCardText>
         </VCard>
+
+        <VDialog
+          v-model="isImageUrlDialogVisible"
+          max-width="520"
+        >
+          <VCard title="Agregar imagen desde URL">
+            <VCardText>
+              <VTextField
+                v-model="imageUrlInput"
+                label="URL de la imagen"
+                placeholder="https://ejemplo.com/foto.jpg"
+                autofocus
+              />
+            </VCardText>
+            <VCardActions>
+              <VSpacer />
+              <VBtn
+                variant="text"
+                @click="isImageUrlDialogVisible = false"
+              >
+                Cancelar
+              </VBtn>
+              <VBtn
+                color="primary"
+                @click="applyImageFromUrl"
+              >
+                Usar URL
+              </VBtn>
+            </VCardActions>
+          </VCard>
+        </VDialog>
 
         <VCard
           title="Existencias"
@@ -1031,8 +1106,9 @@ onMounted(() => {
                 <p class="my-0">¿Regalo?</p>
                 <VCheckbox
                   label="SI"
-                  value="1"
                   v-model="product.is_gift"
+                  :true-value="2"
+                  :false-value="1"
                 />
               </div>
 
@@ -1041,8 +1117,9 @@ onMounted(() => {
                   <p class="my-0">¿Tiene Descuento?</p>
                   <VCheckbox
                     label="SI"
-                    value="1"
                     v-model="product.is_discount"
+                    :true-value="2"
+                    :false-value="1"
                   />
                 </div>
                 <div class="ml-5" v-if="product.is_discount == 2">

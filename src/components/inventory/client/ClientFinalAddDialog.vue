@@ -1,8 +1,4 @@
 <script setup>
-import REGIONES from '@/assets/json/regiones.json'
-import PROVINCIAS from '@/assets/json/provincias.json'
-import DISTRITOS from '@/assets/json/distritos.json'
-
 const props = defineProps({
   isDialogVisible: {
     type: Boolean,
@@ -14,180 +10,84 @@ const emit = defineEmits([
   'update:isDialogVisible',
   'addClient'
 ])
-const full_name = ref(null);
-const email  = ref(null);
-const phone  = ref(null);
-const type_document  = ref('NIT');
-const n_document  = ref(null);
-const address  = ref(null);
-const name = ref(null);
-const surname = ref(null);
-const type_client = ref(1);
-const birth_date = ref(null);
-const gender = ref("M");
-const ubigeo_region = ref(null);
-const ubigeo_provincia = ref(null);
-const ubigeo_distrito = ref(null);
-const region = ref(null);
-const provincia = ref(null);
-const distrito = ref(null);
 
-const REGIONES_L = REGIONES;
-const PROVINCIAS_L = PROVINCIAS;
-const DISTRITOS_L = DISTRITOS;
+const name = ref('')
+const surname = ref('')
+const email = ref(null)
+const phone = ref(null)
+const type_document = ref('NIT')
+const n_document = ref('C/F')
+const address = ref('Ciudad')
+const birth_date = ref(null)
+const gender = ref('M')
 
-const PROVINCIA_SELECTS = ref([]);
-const DISTRITO_SELECTS = ref([]);
+const warning = ref(null)
+const error_exits = ref(null)
+const success = ref(null)
 
-const warning = ref(null);
-const error_exits = ref(null);
-const success = ref(null);
+const resetFields = () => {
+  name.value = ''
+  surname.value = ''
+  email.value = null
+  phone.value = null
+  type_document.value = 'NIT'
+  n_document.value = 'C/F'
+  address.value = 'Ciudad'
+  birth_date.value = null
+  gender.value = 'M'
+}
 
-const store = async() => {
-  warning.value = null;
-  error_exits.value = null;
-  success.value = null;
-  if(!name.value){
-    setTimeout(() => {
-      warning.value = "Se debe llenar el nombre del cliente";
-    }, 50);
-    return;
-  }
-  if(!surname.value){
-    setTimeout(() => {
-      warning.value = "Se debe llenar el apellido del cliente";
-    }, 50);
-    return;
-  }
-  // if(!phone.value){
-  //   setTimeout(() => {
-  //     warning.value = "Se debe llenar el telefono del cliente";
-  //   }, 50);
-  //   return;
-  // }
-  if(!n_document.value){
-    setTimeout(() => {
-      warning.value = "Se debe llenar el n° de document del cliente";
-    }, 50);
-    return;
-  }
-  // if(!type_document.value){
-  //   setTimeout(() => {
-  //     warning.value = "Se debe un tipo de documento para el cliente";
-  //   }, 50);
-  //   return;
-  // }
-  // if(!ubigeo_region.value){
-  //   setTimeout(() => {
-  //     warning.value = "Se debe seleccionar una region para el cliente";
-  //   }, 50);
-  //   return;
-  // }
-  // if(!ubigeo_provincia.value){
-  //   setTimeout(() => {
-  //     warning.value = "Se debe seleccionar un departamento para el cliente";
-  //   }, 50);
-  //   return;
-  // }
-  // if(!ubigeo_distrito.value){
-  //   setTimeout(() => {
-  //     warning.value = "Se debe debe seleccionar un municipio para el cliente";
-  //   }, 50);
-  //   return;
-  // }
-  // if(!address.value){
-  //   setTimeout(() => {
-  //     warning.value = "Se debe debe una dirección para el cliente";
-  //   }, 50);
-  //   return;
-  // }
+const store = async () => {
+  warning.value = null
+  error_exits.value = null
+  success.value = null
 
-  let REGION_SELECTED = REGIONES_L.find((region) => region.id == ubigeo_region.value);
-  if(REGION_SELECTED){
-    region.value = REGION_SELECTED.name;
+  if (!name.value) {
+    setTimeout(() => { warning.value = 'Se debe llenar el nombre del cliente' }, 50)
+    return
   }
-  let PROVINCIA_SELECTED = PROVINCIAS_L.find((provincia) => provincia.id == ubigeo_provincia.value);
-  if(PROVINCIA_SELECTED){
-    provincia.value = PROVINCIA_SELECTED.name;
+  if (!surname.value) {
+    setTimeout(() => { warning.value = 'Se debe llenar el apellido del cliente' }, 50)
+    return
   }
-  let DISTRITO_SELECTED = DISTRITOS_L.find((distrito) => distrito.id == ubigeo_distrito.value);
-  if(DISTRITO_SELECTED){
-    distrito.value = DISTRITO_SELECTED.name;
+  if (!n_document.value) {
+    setTimeout(() => { warning.value = 'Se debe llenar el n° de documento del cliente' }, 50)
+    return
   }
 
-  let data = {
+  const data = {
     name: name.value,
     surname: surname.value,
-    full_name: name.value+' '+surname.value,
-    email: email.value,
-    phone: phone.value,
-    type_document: type_document.value,
+    full_name: `${name.value} ${surname.value}`.trim(),
+    email: email.value || null,
+    phone: phone.value || null,
+    type_document: type_document.value || 'NIT',
     n_document: n_document.value,
-    address: address.value,
-    birth_date: birth_date.value,
-    gender: gender.value,
-    ubigeo_region: ubigeo_region.value,
-    ubigeo_provincia: ubigeo_provincia.value,
-    ubigeo_distrito: ubigeo_distrito.value,
-    region: region.value,
-    provincia: provincia.value,
-    distrito: distrito.value,
-    type_client:1,
+    address: address.value || 'Ciudad',
+    birth_date: birth_date.value || null,
+    gender: gender.value || 'M',
+    type_client: 1,
     state: 1,
   }
 
   try {
-    const resp = await $api("clients",{
-      method:'POST',
+    const resp = await $api('clients', {
+      method: 'POST',
       body: data,
-      onResponseError({response}){
-        error_exits.value = response._data.error;
-      }
+      onResponseError({ response }) {
+        error_exits.value = response._data.error
+      },
     })
-    console.log(resp);
-    if(resp.message == 403){
-      error_exits.value = resp.message_text;
-    }else{
-      success.value = "El cliente se ha registrado correctamente";
-      emit("addClient",resp.client);
-      full_name.value = '';
-      name.value = '';
-      surname.value = '';
-      email.value = '';
-      phone.value = '';
-      type_document.value = 'DPI';
-      n_document.value = '';
-      gender.value = 'M';
-      address.value = '';
-      ubigeo_region.value = '';
-      ubigeo_provincia.value = '';
-      ubigeo_distrito.value = '';
-      birth_date.value = null;
-      warning.value = null;
-      error_exits.value = null;
-      success.value = null;
-      onFormReset();
+    if (resp.message == 403) {
+      error_exits.value = resp.message_text
+    } else {
+      emit('addClient', resp.client)
+      resetFields()
+      onFormReset()
     }
   } catch (error) {
-    console.log(error);
+    console.log(error)
   }
-}
-
-onMounted(() => {
-  //console.log(REGIONES_L,PROVINCIAS_L,DISTRITOS_L);
-})
-
-watch(ubigeo_region,(value) => {
-  //console.log(value);
-  PROVINCIA_SELECTS.value = PROVINCIAS_L.filter((provincia) => provincia.department_id == value);
-})
-watch(ubigeo_provincia,(value) => {
-  //console.log(value);
-  DISTRITO_SELECTS.value = DISTRITOS_L.filter((distrito) => distrito.province_id == value);
-})
-const onFormSubmit = () => {
-  emit('update:isDialogVisible', false)
-  emit('submit', userData.value)
 }
 
 const onFormReset = () => {
@@ -206,7 +106,6 @@ const dialogVisibleUpdate = val => {
     @update:model-value="dialogVisibleUpdate"
   >
     <VCard class="pa-sm-11 pa-3">
-      <!-- 👉 dialog close btn -->
       <DialogCloseBtn
         variant="text"
         size="default"
@@ -218,221 +117,132 @@ const dialogVisibleUpdate = val => {
           <h4 class="text-h4 mb-2">
             Agregar Cliente Final
           </h4>
+          <p class="text-body-2 text-medium-emphasis mb-0">
+            Mínimo: nombre, apellido y documento. El resto es opcional.
+          </p>
         </div>
 
-        <!-- 👉 Form -->
         <VForm
           class="mt-4"
           @submit.prevent="store"
         >
           <VRow>
-            <!-- 👉 First Name -->
-            <VCol
-              cols="6"
-            >
+            <VCol cols="6">
               <VTextField
                 v-model="name"
-                label="Nombre del Cliente"
-                placeholder="Example: Jose"
+                label="Nombre *"
+                placeholder="Walter"
               />
             </VCol>
 
-            <VCol
-              cols="6"
-            >
+            <VCol cols="6">
               <VTextField
                 v-model="surname"
-                label="Apellido del Cliente"
-                placeholder="Example: Jose"
+                label="Apellido *"
+                placeholder="Cordova"
               />
             </VCol>
 
-            <VCol
-              cols="6"
-            >
-                <VSelect
-                    :items="[
-                        'NIT',
-                        'DPI',
-                        'PASAPORTE'
-                    ]"
-                    v-model="type_document"
-                    label="Tipo de documento"
-                    placeholder="Select Item"
-                    eager
-                />
+            <VCol cols="6">
+              <VSelect
+                v-model="type_document"
+                :items="['NIT', 'DPI', 'PASAPORTE']"
+                label="Tipo de documento *"
+                eager
+              />
             </VCol>
 
-            <VCol
-              cols="6"
-            >
+            <VCol cols="6">
               <VTextField
                 v-model="n_document"
-                label="N° Document"
+                label="N° Documento *"
+                placeholder="C/F"
               />
             </VCol>
-            
-            <!-- <VCol
-              cols="6"
-            >
-                <VSelect
-                    :items="[
-                        {
-                        id: 1,
-                        name: 'Cliente Final'
-                        },
-                    ]"
-                    item-title="name"
-                    item-value="id"
-                    placeholder="Select"
-                    label="Tipo de cliente"
-                    v-model="type_client"
-                    />
-            </VCol> -->
 
-            <VCol
-              cols="6"
-            >
+            <VCol cols="6">
               <VTextField
                 v-model="email"
                 label="Correo"
-                placeholder="Example: micorreo@gmail.com"
+                placeholder="micorreo@gmail.com"
               />
             </VCol>
 
-            <VCol
-              cols="6"
-            >
+            <VCol cols="6">
               <VTextField
                 v-model="phone"
-                type="number"
-                label="Telefono"
-                placeholder="Example: 9999999"
+                label="Teléfono"
+                placeholder="5555-5555"
               />
-            </VCol>           
+            </VCol>
 
-            <VCol
-              cols="6"
-            >
-              <VRadioGroup v-model="gender">
+            <VCol cols="6">
+              <VRadioGroup
+                v-model="gender"
+                inline
+              >
                 <VRadio
                   label="Masculino"
                   value="M"
                 />
                 <VRadio
-                    label="Femenino"
-                    value="F"
+                  label="Femenino"
+                  value="F"
                 />
               </VRadioGroup>
             </VCol>
 
-            <VCol
-              cols="6"
-            >
-                <label for="">Fecha de nacimiento</label>
-                <div class="app-picker-field">
-                    <div class="v-input v-input--horizontal v-input--center-affix v-input--density-comfortable v-locale--is-ltr position-relative v-text-field">
-                        <div class="v-input__control">
-                            <div class="v-field v-field--center-affix v-field--variant-outlined v-theme--light v-locale--is-ltr">
-                                <div class="v-field__field">
-                                    <div class="v-field__input">
-                                        <input type="date" class="flat-picker-custom-style flatpickr-input" v-model="birth_date" style="opacity: 1;"  id="">
-                                    </div>
-                                </div>
-                                <div class="v-field__outline text-primary"><div class="v-field__outline__start"></div><div class="v-field__outline__notch"><label class="v-label v-field-			label v-field-label--floating" aria-hidden="true" for="input-8" style="">Nombre</label></div><div class="v-field__outline__end"></div></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <VCol cols="6">
+              <VTextField
+                v-model="birth_date"
+                label="Fecha de nacimiento"
+                type="date"
+                placeholder="aaaa-mm-dd"
+              />
+            </VCol>
+
+            <VCol cols="12">
+              <VTextarea
+                v-model="address"
+                label="Dirección"
+                rows="2"
+              />
             </VCol>
 
             <VCol
-              cols="6"
-            >
-                <VTextarea
-                    v-model="address"
-                    label="Dirección: "
-                    placeholder=""
-                />
-
-            </VCol>
-
-            <VCol
-              cols="4"
-            >
-                <VSelect
-                    :items="REGIONES_L"
-                    v-model="ubigeo_region"
-                    item-title="name"
-                    item-value="id"
-                    label="Region"
-                    placeholder="Select Item"
-                    eager
-                />
-                <br>
-                <VSelect
-                    :items="PROVINCIA_SELECTS"
-                    v-model="ubigeo_provincia"
-                    item-title="name"
-                    item-value="id"
-                    label="Departamento"
-                    placeholder="Select Item"
-                    eager
-                />
-                <br>
-                <VSelect
-                    :items="DISTRITO_SELECTS"
-                    v-model="ubigeo_distrito"
-                    item-title="name"
-                    item-value="id"
-                    label="Municipio"
-                    placeholder="Select Item"
-                    eager
-                />
-            </VCol>            
-
-            <VCol
-              cols="12"
               v-if="warning"
+              cols="12"
             >
               <VAlert
                 closable
-                close-label="Close Alert"
                 color="warning"
               >
-              {{ warning }}
+                {{ warning }}
               </VAlert>
             </VCol>
             <VCol
-              cols="12"
               v-if="error_exits"
+              cols="12"
             >
               <VAlert
                 closable
-                close-label="Close Alert"
                 color="error"
               >
-              {{ error_exits }}
+                {{ error_exits }}
               </VAlert>
             </VCol>
             <VCol
-              cols="12"
               v-if="success"
+              cols="12"
             >
               <VAlert
                 closable
-                close-label="Close Alert"
                 color="success"
               >
-              {{ success }}
+                {{ success }}
               </VAlert>
             </VCol>
-            <VCol
-              cols="12"
-            >
 
-            </VCol>
-            <!-- 👉 Submit and Cancel -->
             <VCol
               cols="12"
               class="d-flex flex-wrap justify-center gap-4"
@@ -440,13 +250,12 @@ const dialogVisibleUpdate = val => {
               <VBtn type="submit">
                 Guardar
               </VBtn>
-
               <VBtn
                 color="secondary"
                 variant="outlined"
                 @click="onFormReset"
               >
-                Cancel
+                Cancelar
               </VBtn>
             </VCol>
           </VRow>

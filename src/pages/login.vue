@@ -60,9 +60,6 @@ onMounted(() => {
   <RouterLink to="/">
     <div class="app-logo auth-logo">
       <VNodeRenderer :nodes="themeConfig.app.logo" />
-      <h1 class="app-logo-title">
-        {{ themeConfig.app.title }}
-      </h1>
     </div>
   </RouterLink>
 
