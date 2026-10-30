@@ -292,12 +292,7 @@ const store = async() => {
       }, 15);
       return;
     }
-    if(product_wallets.value.length == 0){
-      setTimeout(() => {
-        warning.value = "Es requerido agregar al menos un precio multiple al producto";
-      }, 15);
-      return;
-    }
+    // Precios múltiples opcionales: ventas usan price_general / price_company si no hay wallet
 
     let formData = new FormData();
 
