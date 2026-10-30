@@ -525,8 +525,6 @@ onMounted(() => {
                     label="SKU"
                     v-model="product.sku"
                     :placeholder="skuConfig.sku_required ? 'Obligatorio' : `Vacío = se conserva / auto (${skuConfig.example})`"
-                    :hint="'Modo ' + skuConfig.mode"
-                    persistent-hint
                   />
                   <VBtn
                     v-if="!skuConfig.sku_required"

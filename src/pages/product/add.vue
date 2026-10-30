@@ -409,8 +409,6 @@ onMounted(() => {
                     label="SKU"
                     v-model="product.sku"
                     :placeholder="skuConfig.sku_required ? 'Obligatorio' : `Vacío = auto (${skuConfig.example})`"
-                    :hint="skuConfig.mode === 'manual' ? 'Modo manual: debes ingresar el SKU' : 'Modo ' + skuConfig.mode + ': si lo dejas vacío se genera solo'"
-                    persistent-hint
                   />
                   <VBtn
                     v-if="!skuConfig.sku_required"
