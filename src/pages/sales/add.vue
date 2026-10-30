@@ -301,16 +301,15 @@
             }
         }
         if(selectedRadio.value == 1 && select_product.value.disponibilidad == 2){
-            let WAREHOUSE_PRODUCT = select_product.value.warehouses;
+            let WAREHOUSE_PRODUCT = select_product.value.warehouses || [];
             let WAREHOUSE_SELECTED = WAREHOUSE_PRODUCT.find(warehouse => warehouse.warehouse_id == warehouse_id.value &&
                                                                             warehouse.unit_id == unit_id.value);
-            if(WAREHOUSE_SELECTED){
-                if(parseInt(WAREHOUSE_SELECTED.stock) < parseInt(quantity.value)){
-                    setTimeout(() => {
-                        warning_warehouse.value = "El stock disponibible de este producto es " + WAREHOUSE_SELECTED.stock;
-                    }, 25);
-                    return;
-                }
+            const availableStock = WAREHOUSE_SELECTED ? parseFloat(WAREHOUSE_SELECTED.stock) : 0;
+            if(availableStock < parseFloat(quantity.value)){
+                setTimeout(() => {
+                    warning_warehouse.value = "El stock disponible de este producto es " + availableStock;
+                }, 25);
+                return;
             }
         }
         sale_details.value.push({
