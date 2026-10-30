@@ -80,7 +80,7 @@
         }
     }
 
-    const downloadExcel = () => {
+    const buildProductQueryParams = () => {
         let QUERY_PARAMS = "";
         if(searchQuery.value){
             QUERY_PARAMS += "&search="+searchQuery.value;
@@ -103,9 +103,17 @@
         if(disponibilidad.value){
             QUERY_PARAMS += "&disponibilidad="+disponibilidad.value;
         }
+        return QUERY_PARAMS;
+    }
+
+    const downloadExcel = () => {
         const apiBaseUrl = getApiBaseUrl();
-        window.open(apiBaseUrl+'products-excel?z=1'+QUERY_PARAMS,'_blank');
-        //window.open(import.meta.env.VITE_API_BASE_URL+'products-excel?z=1'+QUERY_PARAMS,'_blank');
+        window.open(apiBaseUrl+'products-excel?z=1'+buildProductQueryParams(),'_blank');
+    }
+
+    const downloadBarcodesPdf = () => {
+        const apiBaseUrl = getApiBaseUrl();
+        window.open(apiBaseUrl+'products-barcodes-pdf?cols=3'+buildProductQueryParams(),'_blank');
     }
 
     const getApiBaseUrl = () => {
@@ -296,6 +304,19 @@
                                         location="top"
                                     >
                                         Exportar Productos
+                                    </VTooltip>
+                                </VBtn>
+                                <VBtn
+                                    color="primary"
+                                    class="mx-1"
+                                    prepend-icon="ri-barcode-line"
+                                    @click="downloadBarcodesPdf()"
+                                >
+                                    <VTooltip
+                                        activator="parent"
+                                        location="top"
+                                    >
+                                        PDF códigos de barras
                                     </VTooltip>
                                 </VBtn>
                                 <VBtn
