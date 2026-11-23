@@ -30,8 +30,40 @@ npm run dev
 pnpm dev
 ```
 
+El modo normal **no cambia** el multi-tenant local: el tenant se toma del hostname
+(`http://demo.localhost:5173` → tenant `demo`) y la API sigue en
+`http://{tenant}.{VITE_API_BASE}` (p. ej. `http://demo.localhost:8000/api`).
+
+### Compartir con cloudflared (tenant `demo`)
+
+Solo el perfil **share** fuerza tenant `demo` y el proxy de API. No afecta a
+`npm run dev`.
+
+```sh
+# 1. API local en :8000
+# 2. Front en modo share
+npm run dev:share
+
+# 3. Túnel (otra terminal)
+cloudflared tunnel --url http://127.0.0.1:5173
+```
+
+Comparte la URL `https://….trycloudflare.com` que imprime cloudflared.
+
+| | `npm run dev` (normal) | `npm run dev:share` |
+| --- | --- | --- |
+| Tenant | Hostname (`demo.localhost` → `demo`) | Forzado `VITE_TENANT=demo` |
+| API | `http://{tenant}.{VITE_API_BASE}` | Mismo origen `/api` (proxy Vite → `:8000` con `Host: demo.localhost`) |
+| Uso | Desarrollo local multi-tenant | Enlace público temporal con tenant `demo` |
+
+Variables que activa `dev:share`:
+
+- `VITE_TENANT=demo` — fija el tenant
+- `VITE_API_PROXY=true` — usa `/api` vía proxy de Vite (un solo túnel sirve front + API)
+
 ### Type-Check, Compile and Minify for Production
 
 ```sh
 npm run build
 ```
+

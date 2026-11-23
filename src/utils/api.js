@@ -32,25 +32,44 @@ function isTokenExpired(token) {
   return decodedToken.exp < currentTime; // Retorna true si el token ha expirado
 }
 
-// Función para obtener el subdominio actual
+// Tenant forzado (p. ej. VITE_TENANT=demo al compartir con cloudflared)
 function getCurrentSubdomain() {
-  const hostname = window.location.hostname;
-  const parts = hostname.split('.');
-  // Si estamos en localhost, el subdominio será la primera parte
-  if (hostname.includes('localhost')) {
-    return parts[0];
-  }
-  // En producción, el subdominio será la primera parte
-  return parts[0];
+  const forced = import.meta.env.VITE_TENANT
+  if (forced)
+    return forced
+
+  const hostname = window.location.hostname
+  const parts = hostname.split('.')
+
+  // En túnel rápido no hay subdominio de tenant usable
+  if (hostname.endsWith('.trycloudflare.com'))
+    return 'demo'
+
+  if (hostname.includes('localhost'))
+    return parts[0]
+
+  return parts[0]
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE;
+function resolveApiBaseURL() {
+  const hostname = window.location.hostname
+  // Mismo origen vía proxy de Vite (un solo túnel sirve front + API)
+  if (
+    hostname.endsWith('.trycloudflare.com')
+    || import.meta.env.VITE_API_PROXY === 'true'
+  ) {
+    return '/api'
+  }
+
+  return `http://${getCurrentSubdomain()}.${import.meta.env.VITE_API_BASE}`
+}
 
 export const $api = ofetch.create({
-  baseURL: `http://${getCurrentSubdomain()}.${API_BASE}`,
+  baseURL: resolveApiBaseURL(),
   async onRequest({ request, options }) {
     const accessToken = localStorage.getItem("token")
     const isLoginRequest = String(request).includes("auth/login")
+    const tenant = getCurrentSubdomain()
 
     // Solo validar expiración si hay token; sin token no hay sesión que caducar
     if (accessToken && isTokenExpired(accessToken) && !isLoginRequest) {
@@ -64,11 +83,10 @@ export const $api = ofetch.create({
       return
     }
 
-    if (accessToken) {
-      options.headers = {
-        ...options.headers,
-        Authorization: `Bearer ${accessToken}`,
-      }
+    options.headers = {
+      ...options.headers,
+      'X-Tenant': tenant,
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     }
   },
 })
