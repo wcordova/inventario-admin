@@ -80,6 +80,27 @@
         }
     }
 
+    const formatStock = (value) => {
+        const number = Number(value ?? 0);
+        if (!Number.isFinite(number)) {
+            return "0";
+        }
+        return Number.isInteger(number) ? String(number) : String(Math.round(number * 100) / 100);
+    }
+
+    const availableStocks = (item) => {
+        const rows = item.warehouses || [];
+        return rows.filter((row) => {
+            if (warehouse_stock_id.value && row.warehouse_id != warehouse_stock_id.value) {
+                return false;
+            }
+            if (unit_stock_id.value && row.unit_id != unit_stock_id.value) {
+                return false;
+            }
+            return true;
+        });
+    }
+
     const buildProductQueryParams = () => {
         let QUERY_PARAMS = "";
         if(searchQuery.value){
@@ -360,6 +381,9 @@
                         Categoria
                     </th>
                     <th class="text-uppercase">
+                        Disponible
+                    </th>
+                    <th class="text-uppercase">
                         ¿Es un regalo?
                     </th>
                     <th class="text-uppercase">
@@ -425,6 +449,23 @@
                     </td>
                     <td>
                         {{ item.product_categorie.name }}
+                    </td>
+                    <td>
+                        <div
+                            v-for="row in availableStocks(item)"
+                            :key="row.id"
+                            class="text-no-wrap"
+                        >
+                            {{ formatStock(row.stock) }}
+                            <span v-if="row.unit?.name">{{ row.unit.name }}</span>
+                            <span
+                                v-if="availableStocks(item).length > 1 && row.warehouse?.name"
+                                class="text-medium-emphasis"
+                            >
+                                · {{ row.warehouse.name }}
+                            </span>
+                        </div>
+                        <span v-if="availableStocks(item).length === 0">0</span>
                     </td>
                     <td>
                         {{ item.is_gift == 1 ? 'NO' : 'SI' }}
