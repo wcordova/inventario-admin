@@ -24,6 +24,7 @@
     const loading = ref(false)
     const search_product = ref()
     const select_product = ref(null)
+    const selected_variant = ref(null)
     const items = ref([]);
     const warning_warehouse = ref(null);
     const unit_id = ref(null);
@@ -78,9 +79,12 @@
     // FIN DE BUSQUEDA DE PRODUCTO
     const addProduct = () => {
         warning_warehouse.value = null;
-        if(!select_product.value){
+        const chosen = Number(select_product.value?.product_kind) === 2 ? selected_variant.value : select_product.value;
+        if(!chosen){
             setTimeout(() => {
-                warning_warehouse.value = "Es necesario seleccionar un producto";
+                warning_warehouse.value = Number(select_product.value?.product_kind) === 2
+                    ? "Elige una talla"
+                    : "Es necesario seleccionar un producto";
             }, 25);
             return;
         }
@@ -105,7 +109,7 @@
 
         let UNIT_SELECTED = units.value.find((unit) => unit.id == unit_id.value);
         purchase_details.value.push({
-            product: select_product.value,
+            product: chosen,
             unit_id: unit_id.value,
             unit: UNIT_SELECTED,
             price_unit: price_unit.value,
@@ -119,6 +123,7 @@
             price_unit.value = 0;
             quantity.value = 0;
             select_product.value = null;
+            selected_variant.value = null;
             search_product.value = '';
         }, 25);
     }
@@ -370,6 +375,10 @@
                                             label="¿Que agregamos?"
                                             variant="underlined"
                                             :menu-props="{ maxHeight: '200px' }"
+                                        />
+                                        <ProductSizeField
+                                            v-model="selected_variant"
+                                            :product="select_product"
                                         />
                                     </VCol>
                                     <VCol cols="12" v-if="warning_warehouse">

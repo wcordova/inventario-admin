@@ -47,6 +47,7 @@
     const loading = ref(false)
     const search_product = ref()
     const select_product = ref(null)
+    const selected_variant = ref(null)
     const items = ref([]);
     const warning_warehouse = ref(null);
     const warning_client_product = ref(null);
@@ -95,28 +96,37 @@
             items.value = [];
         }
     })
-    watch(select_product,value => {
-        console.log(value);
-        if(value){
-            units.value = value.warehouses.filter((warehouse) => warehouse.warehouse_id == warehouse_id.value).map((wh) => {
-                return {
-                    id: wh.unit_id,
-                    name: wh.unit.name,
-                };
-            });
-            console.log(units);
-            cleanFieldProducts();
+    const productForStock = () => {
+        if (Number(select_product.value?.product_kind) === 2) {
+            return selected_variant.value
         }
+        return select_product.value
+    }
+    const unitsFromProduct = (product, warehouse) => {
+        return (product?.warehouses || []).filter((row) => row.warehouse_id == warehouse).map((row) => ({
+            id: row.unit_id,
+            name: row.unit?.name,
+        }))
+    }
+    watch(select_product, value => {
+        selected_variant.value = null
+        units.value = value && Number(value.product_kind) !== 2
+            ? unitsFromProduct(value, warehouse_id.value)
+            : []
+        cleanFieldProducts()
+    })
+    watch(selected_variant, value => {
+        if (Number(select_product.value?.product_kind) !== 2) {
+            return
+        }
+        units.value = value ? unitsFromProduct(value, warehouse_id.value) : []
+        cleanFieldProducts()
     })
     watch(warehouse_id,value => {
         console.log(value);
-        if(select_product.value){
-            units.value = select_product.value.warehouses.filter((warehouse) => warehouse.warehouse_id == value).map((wh) => {
-                return {
-                    id: wh.unit_id,
-                    name: wh.unit.name,
-                };
-            });
+        const product = productForStock()
+        if(product){
+            units.value = unitsFromProduct(product, value);
             cleanFieldProducts();
         }
     })
@@ -248,6 +258,15 @@
 
     const addProduct = async () => {
         warning_warehouse.value = null;
+        const chosen = productForStock();
+        if(!chosen){
+            setTimeout(() => {
+                warning_warehouse.value = Number(select_product.value?.product_kind) === 2
+                    ? "Elige una talla"
+                    : "Es necesario seleccionar un producto";
+            }, 25);
+            return;
+        }
         if(!unit_id.value){
             setTimeout(() => {
                 warning_warehouse.value = "Es necesario seleccionar una unidad";
@@ -273,14 +292,14 @@
 
         let UNIT_SELECTED = units.value.find((unit) => unit.id == unit_id.value);
         let IGV = 0;
-        if(select_product.value.tax_selected == 2){
+        if(chosen.tax_selected == 2){
             IGV = 0;
         }else{
-            IGV = Number(price_unit.value) * (select_product.value.importe_iva*0.01);
+            IGV = Number(price_unit.value) * (chosen.importe_iva*0.01);
         }
         let SUBTOTAL = Number(price_unit.value) - Number(discount.value) + IGV;
 
-        let EXIST_PRODUCT_UNIT = sale_details.value.find((sale_detail) => sale_detail.product.id == select_product.value.id 
+        let EXIST_PRODUCT_UNIT = sale_details.value.find((sale_detail) => sale_detail.product.id == chosen.id 
                                                                             && sale_detail.unit_id == unit_id.value);
 
         if(EXIST_PRODUCT_UNIT){
@@ -290,8 +309,8 @@
             return;
         }
 
-        if(select_product.value.is_discount == 2){
-            let MAX_DISCOUNT = select_product.value.max_discount*0.01 * Number(price_unit.value);//EL DESCUENTO MAXIMO
+        if(chosen.is_discount == 2){
+            let MAX_DISCOUNT = chosen.max_discount*0.01 * Number(price_unit.value);//EL DESCUENTO MAXIMO
             if(MAX_DISCOUNT < Number(discount.value)){
                 setTimeout(() => {
                     warning_warehouse.value = "El descuento maximo del producto es : GTQ." + MAX_DISCOUNT;
@@ -299,8 +318,8 @@
                 return;
             }
         }
-        if(selectedRadio.value == 1 && select_product.value.disponibilidad == 2){
-            let WAREHOUSE_PRODUCT = select_product.value.warehouses || [];
+        if(selectedRadio.value == 1 && chosen.disponibilidad == 2){
+            let WAREHOUSE_PRODUCT = chosen.warehouses || [];
             let WAREHOUSE_SELECTED = WAREHOUSE_PRODUCT.find(warehouse => warehouse.warehouse_id == warehouse_id.value &&
                                                                             warehouse.unit_id == unit_id.value);
             const availableStock = WAREHOUSE_SELECTED ? parseFloat(WAREHOUSE_SELECTED.stock) : 0;
@@ -313,7 +332,7 @@
         }
         let data = {
             sale_id: route.params.id,
-            product: select_product.value,
+            product: chosen,
             unit_id: unit_id.value,
             unit:UNIT_SELECTED,
             warehouse_id: warehouse_id.value,
@@ -767,6 +786,10 @@
                                     label="¿Que agregamos?"
                                     variant="underlined"
                                     :menu-props="{ maxHeight: '200px' }"
+                                />
+                                <ProductSizeField
+                                    v-model="selected_variant"
+                                    :product="select_product"
                                 />
                             </VCol>
                             <VCol cols="12" v-if="warning_warehouse">

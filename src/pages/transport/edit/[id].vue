@@ -28,6 +28,7 @@
     const loading = ref(false)
     const search_product = ref()
     const select_product = ref(null)
+    const selected_variant = ref(null)
     const items = ref([]);
     const warning_warehouse = ref(null);
     const unit_id = ref(null);
@@ -82,25 +83,26 @@
             items.value = [];
         }
     })
-    watch(select_product,value => {
-        console.log(value);
-        if(value){
-            units.value = value.warehouses.filter((warehouse) => warehouse.warehouse_id == warehouse_start_id.value).map((wh) => {
-                return {
-                    id: wh.unit_id,
-                    name: wh.unit.name,
-                };
-            });
+    const productForStock = () => Number(select_product.value?.product_kind) === 2 ? selected_variant.value : select_product.value
+    const unitsFromProduct = (product, warehouse) => (product?.warehouses || [])
+        .filter((row) => row.warehouse_id == warehouse)
+        .map((row) => ({ id: row.unit_id, name: row.unit?.name }))
+    watch(select_product, value => {
+        selected_variant.value = null
+        units.value = value && Number(value.product_kind) !== 2
+            ? unitsFromProduct(value, warehouse_start_id.value)
+            : []
+    })
+    watch(selected_variant, value => {
+        if (Number(select_product.value?.product_kind) !== 2) {
+            return
         }
+        units.value = value ? unitsFromProduct(value, warehouse_start_id.value) : []
     })
     watch(warehouse_start_id,value => {
-        if(select_product.value){
-            units.value = select_product.value.warehouses.filter((warehouse) => warehouse.warehouse_id == value).map((wh) => {
-                return {
-                    id: wh.unit_id,
-                    name: wh.unit.name,
-                };
-            });
+        const product = productForStock()
+        if(product){
+            units.value = unitsFromProduct(product, value);
         }
     })
     watch(unit_id, value => {
@@ -109,9 +111,12 @@
     // FIN DE BUSQUEDA DE PRODUCTO
     const addProduct = async () => {
         warning_warehouse.value = null;
-        if(!select_product.value){
+        const chosen = productForStock();
+        if(!chosen){
             setTimeout(() => {
-                warning_warehouse.value = "Es necesario seleccionar un producto";
+                warning_warehouse.value = Number(select_product.value?.product_kind) === 2
+                    ? "Elige una talla"
+                    : "Es necesario seleccionar un producto";
             }, 25);
             return;
         }
@@ -137,7 +142,7 @@
         let UNIT_SELECTED = units.value.find((unit) => unit.id == unit_id.value);
         let data = {
             transport_id: route.params.id,
-            product: select_product.value,
+            product: chosen,
             unit_id: unit_id.value,
             unit: UNIT_SELECTED,
             price_unit: price_unit.value,
@@ -167,6 +172,7 @@
                     price_unit.value = 0;
                     quantity.value = 0;
                     select_product.value = null;
+                    selected_variant.value = null;
                     search_product.value = '';
                 }, 25);
             }
@@ -524,6 +530,10 @@
                                             label="¿Que agregamos?"
                                             variant="underlined"
                                             :menu-props="{ maxHeight: '200px' }"
+                                        />
+                                        <ProductSizeField
+                                            v-model="selected_variant"
+                                            :product="select_product"
                                         />
                                     </VCol>
                                     <VCol cols="12" v-if="warning_warehouse">

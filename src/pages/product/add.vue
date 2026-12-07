@@ -100,6 +100,63 @@ const skuConfig = ref({
   example: 'PRD-000001',
 });
 const generatingSku = ref(false);
+const withVariants = ref(false);
+const sizeTypes = ref([]);
+const sizeType = ref(null);
+const selectedSizes = ref([]);
+const customSize = ref('');
+const sizeNotice = ref(null);
+const sizeNoticeType = ref('success');
+const variantWarehouseIds = ref([]);
+const variantUnitId = ref(null);
+const defaultUmbral = ref(0);
+const variantStock = ref({});
+
+const selectedCategory = computed(() => {
+  return categories.value.find((item) => item.id == product.value.product_categorie_id) || null;
+});
+const suggestVariants = computed(() => Boolean(selectedCategory.value?.suggest_variants));
+const suggestedSizeType = computed(() => selectedCategory.value?.suggested_size_type || null);
+const activeSizeGroups = computed(() => {
+  const catalog = sizeTypes.value.find((item) => Number(item.id) === Number(sizeType.value));
+  return catalog?.groups || [];
+});
+
+watch(sizeType, () => {
+  selectedSizes.value = [];
+  sizeNotice.value = null;
+});
+
+const toggleSize = (label) => {
+  if (selectedSizes.value.includes(label)) {
+    selectedSizes.value = selectedSizes.value.filter((size) => size !== label);
+    return;
+  }
+  selectedSizes.value = [...selectedSizes.value, label];
+};
+
+const normalizeSize = (label) => {
+  return /^[A-Za-z]+$/.test(label) ? label.toUpperCase() : label;
+};
+
+const addCustomSize = () => {
+  const label = normalizeSize((customSize.value || '').trim());
+  if (!/^(?=.*[A-Za-z0-9])[A-Za-z0-9.]{1,10}$/.test(label)) {
+    sizeNoticeType.value = 'warning';
+    sizeNotice.value = 'La talla debe tener hasta 10 caracteres (40, 40.5, 32, S o XL).';
+    return;
+  }
+  if (selectedSizes.value.some((size) => size.toUpperCase() === label.toUpperCase())) {
+    sizeNoticeType.value = 'warning';
+    sizeNotice.value = `La talla ${label} ya está seleccionada.`;
+    customSize.value = '';
+    return;
+  }
+  selectedSizes.value = [...selectedSizes.value, label];
+  customSize.value = '';
+  sizeNoticeType.value = 'success';
+  sizeNotice.value = `Talla ${label} agregada. Van ${selectedSizes.value.length} seleccionadas.`;
+};
 
 const config = async() => {
   try {
@@ -116,6 +173,9 @@ const config = async() => {
     warehouses.value = resp.warehouses;
     if (resp.sku) {
       skuConfig.value = resp.sku;
+    }
+    if (resp.size_types) {
+      sizeTypes.value = resp.size_types;
     }
   } catch (error) { 
     console.log(error);
@@ -303,7 +363,26 @@ const store = async() => {
       }, 15);
       return;
     }
-    if(product_warehouses.value.length == 0){
+    if(withVariants.value){
+      if(!sizeType.value){
+        setTimeout(() => {
+          warning.value = "Elige si el talle es de zapatos o de ropa";
+        }, 15);
+        return;
+      }
+      if(selectedSizes.value.length == 0){
+        setTimeout(() => {
+          warning.value = "Selecciona al menos una talla";
+        }, 15);
+        return;
+      }
+      if(variantWarehouseIds.value.length > 0 && !variantUnitId.value){
+        setTimeout(() => {
+          warning.value = "Elige la unidad del stock inicial de las tallas";
+        }, 15);
+        return;
+      }
+    }else if(product_warehouses.value.length == 0){
       setTimeout(() => {
         warning.value = "Es requerido agregar al menos una existencia inicial al producto";
       }, 15);
@@ -324,7 +403,24 @@ const store = async() => {
     } else if (fileData.value.length > 0 && fileData.value[0].fromUrl && fileData.value[0].url) {
       formData.append("imagen", fileData.value[0].url);
     }
-    formData.append("product_warehouses",JSON.stringify(product_warehouses.value));
+    if(withVariants.value){
+      const variants = selectedSizes.value.map((size) => ({
+        size_label: size,
+        warehouses: variantWarehouseIds.value.map((warehouseId) => ({
+          warehouse_id: warehouseId,
+          unit_id: variantUnitId.value,
+          stock: Number(variantStock.value[`${size}|${warehouseId}`] || 0),
+          umbral: Number(defaultUmbral.value || 0),
+        })),
+      }));
+      formData.append("product_kind", 2);
+      formData.append("size_type", sizeType.value);
+      formData.append("variants", JSON.stringify(variants));
+      formData.append("product_warehouses", JSON.stringify([]));
+    }else{
+      formData.append("product_kind", 1);
+      formData.append("product_warehouses",JSON.stringify(product_warehouses.value));
+    }
     formData.append("product_wallets",JSON.stringify(product_wallets.value));
 
     // 1 = No, 2 = Sí
@@ -384,6 +480,15 @@ const resetForm = () => {
   product_wallets.value = [];
   product_warehouses.value = [];
   fileData.value = [];
+  withVariants.value = false;
+  sizeType.value = null;
+  selectedSizes.value = [];
+  customSize.value = '';
+  sizeNotice.value = null;
+  variantWarehouseIds.value = [];
+  variantUnitId.value = null;
+  defaultUmbral.value = 0;
+  variantStock.value = {};
 }
 onMounted(() => {
   config();
@@ -657,6 +762,134 @@ onMounted(() => {
         </VDialog>
 
         <VCard
+          v-if="withVariants"
+          title="Tallas"
+          class="mb-6"
+        >
+          <VCardText>
+            <p class="text-body-2 mb-4">
+              El precio y la imagen son del modelo. Cada talla tiene su propio stock. Puedes dejar el stock en 0 y cargarlo después con una compra.
+            </p>
+            <VSelect
+              v-model="sizeType"
+              :items="sizeTypes"
+              item-title="name"
+              item-value="id"
+              label="Tipo de talle"
+              placeholder="Zapatos o ropa"
+              class="mb-4"
+            />
+            <template v-for="group in activeSizeGroups" :key="group.key">
+              <div class="text-subtitle-2 mb-2">{{ group.label }}</div>
+              <div class="d-flex flex-wrap gap-2 mb-4">
+                <VChip
+                  v-for="label in group.sizes"
+                  :key="`${group.key}-${label}`"
+                  :color="selectedSizes.includes(label) ? 'primary' : undefined"
+                  :variant="selectedSizes.includes(label) ? 'flat' : 'outlined'"
+                  @click="toggleSize(label)"
+                >
+                  {{ label }}
+                </VChip>
+              </div>
+            </template>
+            <VRow class="mb-2">
+              <VCol cols="8">
+                <VTextField
+                  v-model="customSize"
+                  label="Otra talla"
+                  placeholder="40.5, XL o 32"
+                  @keyup.enter="addCustomSize"
+                />
+              </VCol>
+              <VCol cols="4" class="d-flex align-center">
+                <VBtn variant="tonal" type="button" @click="addCustomSize">Agregar</VBtn>
+              </VCol>
+            </VRow>
+            <VAlert
+              v-if="sizeNotice"
+              :type="sizeNoticeType"
+              variant="tonal"
+              class="mb-4"
+            >
+              {{ sizeNotice }}
+            </VAlert>
+            <div v-if="selectedSizes.length" class="mb-4">
+              <div class="text-subtitle-2 mb-2">Tallas seleccionadas ({{ selectedSizes.length }})</div>
+              <div class="d-flex flex-wrap gap-2">
+                <VChip
+                  v-for="label in selectedSizes"
+                  :key="`selected-${label}`"
+                  color="primary"
+                  closable
+                  @click:close="toggleSize(label)"
+                >
+                  {{ label }}
+                </VChip>
+              </div>
+            </div>
+            <VRow>
+              <VCol cols="12" md="6">
+                <VSelect
+                  v-model="variantWarehouseIds"
+                  :items="warehouses"
+                  item-title="name"
+                  item-value="id"
+                  label="Almacenes del stock inicial"
+                  multiple
+                  chips
+                  clearable
+                />
+              </VCol>
+              <VCol cols="12" md="3">
+                <VSelect
+                  v-model="variantUnitId"
+                  :items="units"
+                  item-title="name"
+                  item-value="id"
+                  label="Unidad"
+                  clearable
+                />
+              </VCol>
+              <VCol cols="12" md="3">
+                <VTextField
+                  v-model="defaultUmbral"
+                  label="Umbral por talla"
+                  type="number"
+                  min="0"
+                />
+              </VCol>
+            </VRow>
+            <VTable v-if="selectedSizes.length && variantWarehouseIds.length" density="compact">
+              <thead>
+                <tr>
+                  <th>Talla</th>
+                  <th v-for="warehouseId in variantWarehouseIds" :key="warehouseId">
+                    {{ warehouses.find((item) => item.id == warehouseId)?.name || 'Almacén' }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="size in selectedSizes" :key="size">
+                  <td>{{ size }}</td>
+                  <td v-for="warehouseId in variantWarehouseIds" :key="`${size}-${warehouseId}`">
+                    <VTextField
+                      v-model="variantStock[`${size}|${warehouseId}`]"
+                      type="number"
+                      min="0"
+                      density="compact"
+                      hide-details
+                      placeholder="0"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
+          </VCardText>
+        </VCard>
+
+        <VCard
+          v-if="!withVariants"
           title="Existencias"
           class="mb-6"
         >
@@ -950,6 +1183,22 @@ onMounted(() => {
                 v-model="product.product_categorie_id"
               >
               </VSelect>
+
+              <VSwitch
+                v-model="withVariants"
+                label="Producto con tallas"
+                color="primary"
+                hide-details
+                @update:model-value="(enabled) => { if (enabled && !sizeType && suggestedSizeType) sizeType = suggestedSizeType }"
+              />
+              <VAlert
+                v-if="suggestVariants && !withVariants"
+                type="info"
+                variant="tonal"
+                density="compact"
+              >
+                Esta categoría suele venderse por talla. Puedes activar el interruptor de arriba.
+              </VAlert>
 
               <div>
                 <p class="my-0">¿Regalo?</p>

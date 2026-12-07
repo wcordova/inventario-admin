@@ -55,6 +55,7 @@ const applyImageFromUrl = () => {
   warning.value = null
 }
 const route = useRoute('product-edit-id')
+const router = useRouter()
 const categories = ref([]);
 const sucursales = ref([]);
 const units = ref([]);
@@ -113,6 +114,8 @@ const skuConfig = ref({
   example: 'PRD-000001',
 });
 const generatingSku = ref(false);
+const sizeTypes = ref([]);
+const sizeType = ref(null);
 
 const config = async() => {
   try {
@@ -129,6 +132,9 @@ const config = async() => {
     warehouses.value = resp.warehouses;
     if (resp.sku) {
       skuConfig.value = resp.sku;
+    }
+    if (resp.size_types) {
+      sizeTypes.value = resp.size_types;
     }
   } catch (error) { 
     console.log(error);
@@ -425,6 +431,9 @@ const update = async() => {
     formData.append("warranty_day",product.value.warranty_day);
     formData.append("disponibilidad",product.value.disponibilidad);
     formData.append("state",product.value.state);
+    if (Number(product_selected.value?.product_kind) === 2 && sizeType.value) {
+      formData.append("size_type", sizeType.value);
+    }
 
     const resp = await $api("products/"+route.params.id,{
       method:'POST',
@@ -479,6 +488,10 @@ const show = async() => {
             }
         })
         console.log(resp);
+        if (Number(resp.product?.product_kind) === 3 && resp.product.parent_id) {
+            router.replace({ name: 'product-edit-id', params: { id: resp.product.parent_id } });
+            return;
+        }
         product_selected.value = resp.product;
         product.value.title = product_selected.value.title;
         product.value.sku = product_selected.value.sku;
@@ -494,6 +507,7 @@ const show = async() => {
         product.value.disponibilidad = product_selected.value.disponibilidad;
         product.value.state = product_selected.value.state;
         product.value.warranty_day = product_selected.value.warranty_day;
+        sizeType.value = product_selected.value.size_type || null;
         fileData.value = []
         if (product_selected.value.imagen) {
           const imagen = product_selected.value.imagen
@@ -782,10 +796,20 @@ onMounted(() => {
           </VCard>
         </VDialog>
 
+        <ProductVariantsPanel
+          v-if="Number(product_selected?.product_kind) === 2"
+          :product="product_selected"
+          :warehouses="warehouses"
+          :units="units"
+          :size-types="sizeTypes"
+          @changed="show"
+          @size-type="(value) => { sizeType = value }"
+        />
+
         <VCard
           title="Existencias"
           class="mb-6"
-          v-if="isPermission('show_inventory_product')"
+          v-if="isPermission('show_inventory_product') && Number(product_selected?.product_kind) !== 2"
         >
           <VCardText>
             <VRow>

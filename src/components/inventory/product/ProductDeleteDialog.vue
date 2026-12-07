@@ -27,7 +27,7 @@ const deleteProduct = async() => {
     const resp = await $api("products/"+props.productSelected.id,{
       method:'DELETE',
       onResponseError({response}){
-        error_exits.value = response._data.error;
+        error_exits.value = response._data?.message_text || response._data?.error || 'No se pudo eliminar el producto';
       }
     })
     console.log(resp);

@@ -71,6 +71,8 @@ declare module 'vue' {
     PaymentProvidersDialog: typeof import('./src/components/dialogs/PaymentProvidersDialog.vue')['default']
     PricingPlanDialog: typeof import('./src/components/dialogs/PricingPlanDialog.vue')['default']
     ProductDeleteDialog: typeof import('./src/components/inventory/product/ProductDeleteDialog.vue')['default']
+    ProductSizeField: typeof import('./src/components/inventory/product/ProductSizeField.vue')['default']
+    ProductVariantsPanel: typeof import('./src/components/inventory/product/ProductVariantsPanel.vue')['default']
     ProviderAddDialog: typeof import('./src/components/inventory/configuration/providers/ProviderAddDialog.vue')['default']
     ProviderDeleteDialog: typeof import('./src/components/inventory/configuration/providers/ProviderDeleteDialog.vue')['default']
     ProviderEditDialog: typeof import('./src/components/inventory/configuration/providers/ProviderEditDialog.vue')['default']

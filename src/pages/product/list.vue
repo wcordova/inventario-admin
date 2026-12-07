@@ -18,6 +18,7 @@
     const disponibilidad = ref(null);
     const is_gift = ref(null);
     const product_selected_delete = ref(null);
+    const expanded = ref({});
 
     const list = async() => {
         try {
@@ -88,8 +89,16 @@
         return Number.isInteger(number) ? String(number) : String(Math.round(number * 100) / 100);
     }
 
+    const stockUnitLabel = (row) => {
+        const name = String(row?.unit?.name || '').trim();
+        if (!name || name.toLowerCase() === 'unidad') {
+            return 'Unidad(es)';
+        }
+        return name;
+    }
+
     const availableStocks = (item) => {
-        const rows = item.warehouses || [];
+        const rows = Number(item.product_kind) === 2 ? (item.stock_rows || []) : (item.warehouses || []);
         return rows.filter((row) => {
             if (warehouse_stock_id.value && row.warehouse_id != warehouse_stock_id.value) {
                 return false;
@@ -430,8 +439,43 @@
                                 class="text-sm"
                             >{{ avatarText(item.title) }}</span>
                             </VAvatar>
-                            <div class="d-flex ms-3">
-                                {{ item.title }}
+                            <div class="d-flex flex-column ms-3">
+                                <div class="d-flex align-center flex-wrap gap-2">
+                                    {{ item.title }}
+                                    <VChip
+                                        v-if="Number(item.product_kind) === 2"
+                                        size="small"
+                                        color="info"
+                                    >
+                                        {{ Number(item.size_type) === 2 ? 'Ropa' : (Number(item.size_type) === 1 ? 'Zapatos' : 'Tallas') }} · {{ item.variants_count || 0 }} tallas
+                                    </VChip>
+                                </div>
+                                <span
+                                    v-if="Number(item.sizes_below_threshold) > 0"
+                                    class="text-caption text-warning"
+                                >
+                                    {{ item.sizes_below_threshold }} talla(s) en umbral
+                                </span>
+                                <VBtn
+                                    v-if="Number(item.product_kind) === 2"
+                                    size="x-small"
+                                    variant="text"
+                                    class="align-self-start px-0"
+                                    @click="expanded[item.id] = !expanded[item.id]"
+                                >
+                                    {{ expanded[item.id] ? 'Ocultar tallas' : 'Ver tallas' }}
+                                </VBtn>
+                                <div v-if="expanded[item.id]">
+                                    <div
+                                        v-for="variant in item.variants || []"
+                                        :key="variant.id"
+                                        class="text-caption"
+                                    >
+                                        Talla {{ variant.size_label }} · {{ variant.sku }} ·
+                                        {{ formatStock((variant.warehouses || []).reduce((sum, row) => sum + Number(row.stock || 0), 0)) }}
+                                        <span v-if="Number(variant.state) === 0"> · inactiva</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <VChip color="primary" v-if="item.state_stock == 1">
@@ -456,8 +500,7 @@
                             :key="row.id"
                             class="text-no-wrap"
                         >
-                            {{ formatStock(row.stock) }}
-                            <span v-if="row.unit?.name">{{ row.unit.name }}</span>
+                            {{ formatStock(row.stock) }} {{ stockUnitLabel(row) }}
                             <span
                                 v-if="availableStocks(item).length > 1 && row.warehouse?.name"
                                 class="text-medium-emphasis"
@@ -465,7 +508,7 @@
                                 · {{ row.warehouse.name }}
                             </span>
                         </div>
-                        <span v-if="availableStocks(item).length === 0">0</span>
+                        <span v-if="availableStocks(item).length === 0">0 Unidad(es)</span>
                     </td>
                     <td>
                         {{ item.is_gift == 1 ? 'NO' : 'SI' }}
